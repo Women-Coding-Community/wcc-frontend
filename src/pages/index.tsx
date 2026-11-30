@@ -35,7 +35,6 @@ const HomePage = ({ data, footer, mentorship, error }: HomePageProps) => {
     }
   }, [error, router]);
 
-  // TODO: remove after manual testing
   if (!data || !footer) {
     return null;
   }
