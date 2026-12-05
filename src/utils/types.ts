@@ -266,6 +266,11 @@ export type AdHocAvailability = {
   hours: number;
 };
 
+export type LongTermAvailability = {
+  numMentee: number;
+  hours: number;
+};
+
 export type Mentor = {
   id: number;
   fullName: string;
@@ -293,6 +298,7 @@ export type Mentor = {
   menteeSection: {
     idealMentee: string;
     additional: string;
+    longTerm?: LongTermAvailability | null;
     adHoc: AdHocAvailability[];
   };
   acceptMale: boolean;
