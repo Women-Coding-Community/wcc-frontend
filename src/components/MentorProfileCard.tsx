@@ -8,6 +8,8 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 
 import { LinkButton } from '@components';
+import { formatMonth } from '@utils/helpers';
+import { MENTORSHIP_TYPES, TECHNICAL_AREAS } from '@utils/mentorshipConstants';
 import { useIsMobile } from '@utils/theme-utils';
 import { Mentor, Network } from '@utils/types';
 
@@ -24,7 +26,7 @@ const networkIcons = {
   website: <PublicIcon fontSize="large" />,
 };
 
-// Custom TabPanel component since MUI does not export one by default
+// NOTE: Custom TabPanel component since MUI does not export one by default
 type TabPanelProps = {
   children?: React.ReactNode;
   index: number;
@@ -50,6 +52,7 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const FALLBACK_IMAGE = '/profile-illustration-female-fallback.jpg';
+const [LONG_TERM_TYPE, AD_HOC_TYPE] = MENTORSHIP_TYPES;
 
 export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   mentor,
@@ -66,40 +69,56 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
       ? mentorImagePath
       : FALLBACK_IMAGE;
 
+  const supportAreas = mentor.skills?.areas ?? [];
+  const longTerm = mentor.menteeSection?.longTerm;
+  const adHoc = mentor.menteeSection?.adHoc ?? [];
+  const mentorshipTypes = [
+    ...(longTerm ? [LONG_TERM_TYPE.label] : []),
+    ...(adHoc.length > 0 ? [AD_HOC_TYPE.label] : []),
+  ];
+  const getTechnicalAreaLabel = (area: string): string =>
+    TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
+
+  const panelSx = {
+    p: { xs: 2, md: 4 },
+    minHeight: 260,
+  };
+  const detailSx = { mb: 1.5, fontWeight: 600 };
+
   return (
     <Box
       sx={{
         display: 'flex',
+        width: '100%',
+        maxWidth: 1128,
         border: '1px solid #e0e0e0',
         borderRadius: '16px',
-        minWidth: isMobile ? '100%' : 700,
-        width: isMobile ? '100%' : 800,
-        boxShadow: 1,
+        boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
         flexDirection: isMobile ? 'column' : 'row',
+        overflow: 'hidden',
         mb: 3,
       }}
     >
       <Box
         sx={{
-          width: isMobile ? '100%' : 240,
+          width: isMobile ? '100%' : 320,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: isMobile ? 'center' : 'flex-start',
-          padding: 3,
-          borderRight: '1px solid #e0e0e0',
+          p: { xs: 3, md: 4 },
+          borderRight: isMobile ? 'none' : '1px solid #e0e0e0',
+          borderBottom: isMobile ? '1px solid #e0e0e0' : 'none',
           flexShrink: 0,
         }}
       >
         <Box
           sx={{
-            width: '100%',
-            minWidth: 80,
-            height: 120,
+            width: { xs: 160, md: 200 },
+            height: { xs: 160, md: 200 },
+            alignSelf: 'center',
             borderRadius: '50%',
-            mb: 2,
-            alignItems: 'center',
-            display: 'flex',
-            justifyContent: 'center',
+            overflow: 'hidden',
+            mb: 3,
+            flexShrink: 0,
           }}
         >
           <Image
@@ -108,41 +127,74 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
               mentor.images?.[0]?.alt ||
               'Profile Illustration Fallback - Image by rawpixel.com on Freepik'
             }
-            width={120}
-            height={120}
+            width={200}
+            height={200}
             unoptimized
             onError={() => setFailedPath(mentorImagePath)}
             style={{
+              width: '100%',
+              height: '100%',
               objectFit: 'cover',
-              borderRadius: '100%',
             }}
           />
         </Box>
-        <Typography variant="h6">{mentor.fullName}</Typography>
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+            mb: 2,
+            textAlign: isMobile ? 'center' : 'left',
+          }}
+        >
+          {mentor.fullName}
+        </Typography>
         {mentor.skills?.languages ? (
           <>
             <Typography
-              variant="body2"
-              sx={{ mt: 1, color: 'text.secondary', fontWeight: 600 }}
+              variant="body1"
+              sx={{
+                mt: 1,
+                color: 'text.secondary',
+                fontWeight: 600,
+                textAlign: isMobile ? 'center' : 'left',
+              }}
             >
               Programming languages:
             </Typography>
-            <Typography variant="body2" sx={{ color: 'text.primary', mb: 3 }}>
+            <Typography
+              variant="body1"
+              sx={{
+                color: 'text.primary',
+                textAlign: isMobile ? 'center' : 'left',
+              }}
+            >
               {mentor.skills?.languages
                 ?.map((lang: any) => lang.language)
                 .join(', ') || 'N/A'}
             </Typography>
           </>
         ) : null}
-        {/* question: this needs to be link to something? */}
-        <LinkButton
-          href={`/mentorship/mentee-registration?id=${mentor.id}`}
-          reversed
-          small
-          disabled={!registrationOpen}
+        <Box
+          sx={{
+            mt: 'auto',
+            pt: 3,
+            width: '100%',
+            '& .MuiButton-root': {
+              width: '100%',
+              py: 1.5,
+              fontSize: '1rem',
+              fontWeight: 600,
+            },
+          }}
         >
-          Apply for this mentor{' '}
-        </LinkButton>
+          <LinkButton
+            href={`/mentorship/mentee-registration?id=${mentor.id}`}
+            outlined
+            disabled={!registrationOpen}
+          >
+            Apply for this mentor
+          </LinkButton>
+        </Box>
       </Box>
 
       <Box
@@ -162,11 +214,23 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           sx={{
             borderBottom: 1,
             borderColor: 'divider',
-            px: isMobile ? 0 : 3,
-            pt: isMobile ? 0 : 2,
-            overflowX: isMobile ? 'auto' : 'visible',
-            '& .MuiTabs-flexContainer': {
-              flexWrap: 'nowrap',
+            px: { xs: 1, md: 4 },
+            pt: { xs: 1, md: 3 },
+            minHeight: 56,
+            '& .MuiTab-root': {
+              textTransform: 'none',
+              fontSize: { xs: '0.9rem', md: '1.125rem' },
+              fontWeight: 500,
+              color: 'text.primary',
+              minHeight: 56,
+              px: { xs: 1.5, md: 3 },
+            },
+            '& .Mui-selected': {
+              color: 'text.primary',
+            },
+            '& .MuiTabs-indicator': {
+              height: 3,
+              backgroundColor: 'primary.main',
             },
           }}
         >
@@ -180,26 +244,24 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             <Tab label="Resources" value={3} />
           ) : null}
         </Tabs>
-        <TabPanel
-          value={tab}
-          index={0}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }} pb={1}>
+        <TabPanel value={tab} index={0} sx={panelSx}>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: 700,
+              fontSize: { xs: '1rem', md: '1.25rem' },
+              mb: 1,
+            }}
+          >
             {mentor?.position}, {mentor?.companyName}
           </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary', mb: 2 }}>
             Based in: {mentor.city}
             {mentor.country?.countryName
               ? `, ${mentor.country.countryName}`
               : ''}
           </Typography>
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
             {mentor.network?.map((network: Network) => (
               <a
                 href={network.link}
@@ -221,92 +283,83 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
               </a>
             ))}
           </Box>
-          <Typography variant="body2" sx={{ mb: 1 }}>
+          <Typography variant="body1" sx={{ lineHeight: 1.7 }}>
             Bio: {mentor.bio}
           </Typography>
         </TabPanel>
-        <TabPanel
-          value={tab}
-          index={1}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Skills & Support Areas
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+        <TabPanel value={tab} index={1} sx={panelSx}>
+          <Typography variant="body1" sx={detailSx}>
             Tech Experience in years:{' '}
             <Typography component="span">
               {mentor.skills?.yearsExperience ?? 'N/A'}
             </Typography>
           </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+          {supportAreas.length > 0 ? (
+            <Typography variant="body1" sx={detailSx}>
+              Support areas:{' '}
+              <Typography component="span">
+                {supportAreas
+                  .map((area) => getTechnicalAreaLabel(area.technicalArea))
+                  .join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          {mentorshipTypes.length > 0 ? (
+            <Typography variant="body1" sx={detailSx}>
+              Mentoring type:{' '}
+              <Typography component="span">
+                {mentorshipTypes.join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          {longTerm ? (
+            <Typography variant="body1" sx={detailSx}>
+              Long-term mentees:{' '}
+              <Typography component="span">{longTerm.numMentee}</Typography>
+            </Typography>
+          ) : null}
+          {adHoc.length > 0 ? (
+            <Typography variant="body1" sx={detailSx}>
+              Ad-hoc availability:{' '}
+              <Typography component="span">
+                {adHoc
+                  .map(
+                    ({ month, hours }) =>
+                      `${formatMonth(month)}: ${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+                  )
+                  .join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          <Typography variant="body1" sx={detailSx}>
             Language{(mentor.spokenLanguages?.length ?? 0) > 1 ? 's' : ''}:{' '}
             <Typography component="span">
               {mentor.spokenLanguages?.join(', ') || 'N/A'}
             </Typography>
           </Typography>
-          {/* <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Mentorship types:{' '}
-            <Typography component="span">
-              {mentor.menteeSection?.mentorshipType?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography> */}
-          {/*
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Availability: {/* question: these are capitalised */}{' '}
-          {/* <Typography component="span">
-              {mentor.menteeSection.additional?.months?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Hours per month:{' '}
-            <Typography component="span">
-              {mentor.menteeSection.availability?.hours} hours
-            </Typography>
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Focus:{' '}
-            <Typography component="span">
-              {mentor.menteeSection?.additional?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography> */}
           {mentor.menteeSection?.idealMentee ? (
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+            <Typography variant="body1" sx={detailSx}>
               Ideal Mentee:{' '}
               <Typography component="span">
                 {mentor.menteeSection?.idealMentee}
               </Typography>
             </Typography>
           ) : null}
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+          <Typography variant="body1" sx={detailSx}>
             Additional:{' '}
             <Typography component="span">
               {mentor.menteeSection?.additional || 'N/A'}
             </Typography>
           </Typography>
         </TabPanel>
-        <TabPanel
-          value={tab}
-          index={2}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+        <TabPanel value={tab} index={2} sx={panelSx}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
             Reviews
           </Typography>
           {mentor.feedbackSection?.feedbacks?.map(
             (feedback: any, index: number) => (
               <Box key={index} sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                <Typography variant="body1" sx={{ fontWeight: 600 }}>
                   {[...Array(Number(feedback.rating))].map((_, i) => (
                     <StarIcon
                       key={i}
@@ -314,12 +367,12 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
                     />
                   ))}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {feedback.date} - {feedback.type}
                 </Typography>
-                <Typography variant="body2">{feedback.feedback}</Typography>
+                <Typography variant="body1">{feedback.feedback}</Typography>
                 <Typography
-                  variant="caption"
+                  variant="body2"
                   sx={{ color: 'text.secondary', mt: 1 }}
                 >
                   By {feedback.name}
@@ -328,21 +381,13 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             ),
           )}
         </TabPanel>
-        {/* // this needs a proper example */}
-        <TabPanel
-          value={tab}
-          index={3}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+        <TabPanel value={tab} index={3} sx={panelSx}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
             Resources
           </Typography>
-          This mentor has not provided any resources yet.
+          <Typography variant="body1">
+            This mentor has not provided any resources yet.
+          </Typography>
         </TabPanel>
       </Box>
     </Box>
