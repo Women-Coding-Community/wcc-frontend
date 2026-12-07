@@ -15,7 +15,7 @@ import { LandingPageResponse, MentorshipProgrammeData } from '@utils/types';
 import { fetchData } from 'lib/api';
 
 interface HomePageProps {
-  data: LandingPageResponse;
+  data: LandingPageResponse | null;
   mentorship?: MentorshipProgrammeData | null;
   error: string | null;
 }
@@ -28,6 +28,10 @@ const HomePage = ({ data, mentorship, error }: HomePageProps) => {
       router.push('/500');
     }
   }, [error, router]);
+
+  if (!data) {
+    return null;
+  }
 
   const {
     heroSection,

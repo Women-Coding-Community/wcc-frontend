@@ -2,6 +2,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 import { Box, Typography, Link, Icon, useMediaQuery } from '@mui/material';
 import Image from 'next/image';
 import React from 'react';
@@ -13,13 +14,38 @@ import theme from 'theme';
 
 import SlackIcon from '../../public/icons/slack-icon.svg';
 
-const iconNetworkMapper = {
-  linkedin: <LinkedInIcon fontSize="large" />,
-  github: <GitHubIcon fontSize="large" />,
-  instagram: <InstagramIcon fontSize="large" />,
-  email: <EmailIcon fontSize="large" />,
-  slack: <SlackIcon width={32} height={32} fill={'FFF'} />,
-};
+import { CommunityPartners } from './CommunityPartners';
+
+const iconNetworkMapper = new Map<
+  string,
+  { label: string; icon: React.ReactNode }
+>([
+  ['linkedin', { label: 'LinkedIn', icon: <LinkedInIcon fontSize="large" /> }],
+  ['github', { label: 'GitHub', icon: <GitHubIcon fontSize="large" /> }],
+  [
+    'luma',
+    {
+      label: 'Luma',
+      icon: <Image src="/icons/luma-icon.svg" alt="" width={32} height={32} />,
+    },
+  ],
+  ['youtube', { label: 'YouTube', icon: <YouTubeIcon fontSize="large" /> }],
+  [
+    'instagram',
+    { label: 'Instagram', icon: <InstagramIcon fontSize="large" /> },
+  ],
+  ['slack', { label: 'Slack', icon: <SlackIcon width={32} height={32} /> }],
+  [
+    'meetup',
+    {
+      label: 'Meetup',
+      icon: (
+        <Image src="/icons/meetup-icon.svg" alt="" width={32} height={32} />
+      ),
+    },
+  ],
+  ['email', { label: 'Email', icon: <EmailIcon fontSize="large" /> }],
+]);
 
 export const Footer = ({
   title,
@@ -27,15 +53,20 @@ export const Footer = ({
   description,
   network,
   link,
+  partners,
 }: FooterResponse) => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const renderSocialNetworkIcon = (network: Network) => {
+    const social = iconNetworkMapper.get(network.type);
+    if (!social) return null;
+
     return (
       <a
         href={network.link}
         key={network.type}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={social.label}
       >
         <Icon
           baseClassName="material-symbols-outlined"
@@ -47,7 +78,7 @@ export const Footer = ({
           }}
           fontSize="large"
         >
-          {iconNetworkMapper[network.type as keyof typeof iconNetworkMapper]}
+          {social.icon}
         </Icon>
       </a>
     );
@@ -62,6 +93,7 @@ export const Footer = ({
   );
   return (
     <>
+      <CommunityPartners partners={partners?.items ?? null} />
       <GradientBorderDivider
         height="1rem"
         width="100%"
