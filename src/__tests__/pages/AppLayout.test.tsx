@@ -19,7 +19,12 @@ const renderApp = () =>
   );
 
 describe('App layout footer', () => {
-  afterEach(() => jest.resetAllMocks());
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    jest.resetAllMocks();
+    global.fetch = originalFetch;
+  });
 
   it('renders the footer from fallback data when the backend is down', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('down'));
