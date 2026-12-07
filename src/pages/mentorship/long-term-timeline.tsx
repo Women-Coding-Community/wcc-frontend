@@ -9,18 +9,17 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import { Box } from '@mui/material';
 import { GetServerSideProps } from 'next';
 
-import { TimelineCard, Title, Footer, BreadCrumbsDynamic } from '@components';
+import { TimelineCard, Title, BreadCrumbsDynamic } from '@components';
 import { useIsMobile } from '@utils/theme-utils';
-import { LongTermTimeLineResponse, FooterResponse } from '@utils/types';
+import { LongTermTimeLineResponse } from '@utils/types';
 import { fetchData } from 'lib/api';
 import theme from 'theme';
 
 type CombinedResponse = {
   data: LongTermTimeLineResponse;
-  footer: FooterResponse;
 };
 
-const MentorshipLongTermTimelinePage = ({ data, footer }: CombinedResponse) => {
+const MentorshipLongTermTimelinePage = ({ data }: CombinedResponse) => {
   const isMobile = useIsMobile();
   return (
     <>
@@ -85,7 +84,6 @@ const MentorshipLongTermTimelinePage = ({ data, footer }: CombinedResponse) => {
           ))}
         </Timeline>
       </Box>
-      {footer && <Footer {...footer} />}
     </>
   );
 };
@@ -95,7 +93,6 @@ export const getServerSideProps: GetServerSideProps = async () => {
     const response = await fetchData('mentorship/long-term-timeline');
     const props: CombinedResponse = {
       data: response.data || null,
-      footer: response.footer || null,
     };
     return {
       props,

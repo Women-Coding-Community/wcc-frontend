@@ -64,18 +64,15 @@ describe('API Fetch Functions', () => {
 
   describe('fetchData', () => {
     it.each(['test-path', 'mentorship/ad-hoc-timeline'])(
-      'should return data and footer when API calls are successful for %s',
+      'should return data without footer when API call is successful for %s',
       async (path) => {
         const mockData = { key: 'value' };
-        const mockFooterData = { footer: 'Footer content' };
 
-        mockedAxios
-          .mockResolvedValueOnce({ status: 200, data: mockData })
-          .mockResolvedValueOnce({ status: 200, data: mockFooterData });
+        mockedAxios.mockResolvedValueOnce({ status: 200, data: mockData });
 
         const result = await fetchData(path);
 
-        expect(result).toEqual({ data: mockData, footer: mockFooterData });
+        expect(result).toEqual({ data: mockData });
         expect(mockedAxios).toHaveBeenCalledWith(
           expect.objectContaining({
             url: expect.stringContaining(`/${path}`),
@@ -104,9 +101,7 @@ describe('API Fetch Functions', () => {
 
       expect(result.data).toEqual(adHocTimeLine);
       expect(result.data.events.items.length).toBeGreaterThan(0);
-      expect(result.footer).toEqual(
-        expect.objectContaining({ title: 'Follow Us' }),
-      );
+      expect(result).not.toHaveProperty('footer');
     });
   });
 });

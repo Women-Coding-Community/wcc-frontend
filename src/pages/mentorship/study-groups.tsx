@@ -5,20 +5,18 @@ import {
   GroupCard,
   HeroWithImage,
   InfoWithContact,
-  Footer,
   BreadCrumbsDynamic,
 } from '@components';
 import { formatImage } from '@utils/image-utils';
-import { FooterResponse, StudyGroupsPageData } from '@utils/types';
+import { StudyGroupsPageData } from '@utils/types';
 import { fetchData } from 'lib/api';
 
 interface StudyGroupsPageProps {
   data: StudyGroupsPageData;
-  footer: FooterResponse;
   error?: string | null;
 }
 
-const MentorShipStudyGroupsPage = ({ data, footer }: StudyGroupsPageProps) => {
+const MentorShipStudyGroupsPage = ({ data }: StudyGroupsPageProps) => {
   const {
     section: { description },
     contact: { links: contactLinks },
@@ -72,7 +70,6 @@ const MentorShipStudyGroupsPage = ({ data, footer }: StudyGroupsPageProps) => {
           </>
         ) : null}
       </Box>
-      <Footer {...footer} />
     </Box>
   );
 };
@@ -87,7 +84,6 @@ export const getServerSideProps: GetServerSideProps = async () => {
       props: {
         data: combinedResponse.data,
         error: null,
-        footer: combinedResponse.footer,
       },
     };
   } catch (error) {

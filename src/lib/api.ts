@@ -76,14 +76,11 @@ const pageData = {
 export const fetchData = async (path: string) => {
   try {
     const data = await proxyRequest(path);
-    const footer = await fetchFooter();
-    return { data, footer };
+    return { data };
   } catch (error) {
-    const footer = await fetchFooter();
     return {
       //@ts-ignore
       data: pageData[path],
-      footer,
     };
   }
 };
