@@ -20,6 +20,14 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'womencodingcommunity.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        // Legacy event images still served by backends without
+        // wcc-backend#847. Remove once that change is deployed everywhere.
+        protocol: 'https',
         hostname: 'secure.meetupstatic.com',
         port: '',
         pathname: '/**',
@@ -33,6 +41,12 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'www.womencodingcommunity.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.lumacdn.com',
         port: '',
         pathname: '/**',
       },

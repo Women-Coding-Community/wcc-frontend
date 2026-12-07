@@ -35,15 +35,6 @@ const iconNetworkMapper = new Map<
     { label: 'Instagram', icon: <InstagramIcon fontSize="large" /> },
   ],
   ['slack', { label: 'Slack', icon: <SlackIcon width={32} height={32} /> }],
-  [
-    'meetup',
-    {
-      label: 'Meetup',
-      icon: (
-        <Image src="/icons/meetup-icon.svg" alt="" width={32} height={32} />
-      ),
-    },
-  ],
   ['email', { label: 'Email', icon: <EmailIcon fontSize="large" /> }],
 ]);
 

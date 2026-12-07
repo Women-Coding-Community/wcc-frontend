@@ -4,6 +4,7 @@ import { Box, Grid, Typography, useMediaQuery } from '@mui/material';
 import Image from 'next/image';
 
 import theme from '../theme';
+import { formatEventType } from '../utils/helpers';
 import { FormattedImage, Image as ImageType, Link } from '../utils/types';
 
 import { LinkButton } from './LinkButton';
@@ -95,7 +96,7 @@ export const EventCard = ({
                 lineHeight: 1.4,
               }}
             >
-              {type}
+              {formatEventType(type)}
             </Typography>
             <Box
               sx={{
