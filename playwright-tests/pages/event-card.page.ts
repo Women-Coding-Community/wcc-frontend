@@ -30,6 +30,11 @@ export class EventCard extends BasePage {
     const eventSpeaker = this.card.getByTestId('event-card-speaker');
     await expect(eventSpeaker).toHaveText(/^Speaker:/);
 
+    const eventHost = this.card.getByTestId('event-card-host');
+    if ((await eventHost.count()) > 0) {
+      await expect(eventHost).toHaveText(/^Host:/);
+    }
+
     const eventDescription = this.card.getByTestId('event-card-description');
     await expect(eventDescription).not.toBeEmpty();
 
