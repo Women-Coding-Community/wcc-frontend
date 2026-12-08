@@ -10,18 +10,17 @@ import {
 import { Box } from '@mui/material';
 import { GetServerSideProps } from 'next';
 
-import { BreadCrumbsDynamic, Footer, TimelineCard, Title } from '@components';
+import { BreadCrumbsDynamic, TimelineCard, Title } from '@components';
 import { useIsMobile } from '@utils/theme-utils';
-import { AdHocTimeLineResponse, FooterResponse } from '@utils/types';
+import { AdHocTimeLineResponse } from '@utils/types';
 import { fetchData } from 'lib/api';
 import theme from 'theme';
 
 type CombinedResponse = {
   data: AdHocTimeLineResponse;
-  footer: FooterResponse;
 };
 
-const MentorshipAdHocTimelinePage = ({ data, footer }: CombinedResponse) => {
+const MentorshipAdHocTimelinePage = ({ data }: CombinedResponse) => {
   const isMobile = useIsMobile();
 
   return (
@@ -86,7 +85,6 @@ const MentorshipAdHocTimelinePage = ({ data, footer }: CombinedResponse) => {
           ))}
         </Timeline>
       </Box>
-      {footer && <Footer {...footer} />}
     </>
   );
 };
@@ -96,7 +94,6 @@ export const getServerSideProps: GetServerSideProps = async () => {
     const response = await fetchData('mentorship/ad-hoc-timeline');
     const props: CombinedResponse = {
       data: response.data,
-      footer: response.footer,
     };
     return {
       props,
