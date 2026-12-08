@@ -54,9 +54,9 @@ Tests to check home page behaviour.
 
 1. Navigate to Home page
 2. Verify at least one event card is displayed
-3. Click event CTA button (e.g., "Go to Meetup event")
+3. Click event CTA button (e.g., "Watch recording" or "View event")
 4. Verify redirect to external event platform in new tab
-5. Verify external URL contains "meetup.com"
+5. Verify external URL points to GitHub, YouTube or Luma (never meetup.com)
 
 **Status:** Done :white_check_mark:
 

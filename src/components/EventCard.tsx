@@ -1,16 +1,30 @@
 import { DateRange } from '@mui/icons-material';
 import LaunchIcon from '@mui/icons-material/Launch';
-import { Box, Grid, Typography, useMediaQuery } from '@mui/material';
+import {
+  Box,
+  Grid,
+  Link as MuiLink,
+  Typography,
+  useMediaQuery,
+} from '@mui/material';
 import Image from 'next/image';
 
 import theme from '../theme';
-import { FormattedImage, Image as ImageType, Link } from '../utils/types';
+import { formatEventType } from '../utils/helpers';
+import {
+  FormattedImage,
+  HostProfile,
+  Image as ImageType,
+  Link,
+  SpeakerProfile,
+} from '../utils/types';
 
 import { LinkButton } from './LinkButton';
 
 interface EventCardProps {
   title: string;
-  speaker: string;
+  speaker?: SpeakerProfile;
+  host?: HostProfile;
   date: string;
   description: string;
   link: Link;
@@ -18,9 +32,47 @@ interface EventCardProps {
   type: string;
 }
 
+interface EventPersonProps {
+  role: string;
+  profile?: SpeakerProfile | HostProfile;
+  testId: string;
+}
+
+const EventPerson = ({ role, profile, testId }: EventPersonProps) => {
+  if (!profile?.label) {
+    return null;
+  }
+
+  return (
+    <Typography
+      variant="body2"
+      data-testid={testId}
+      fontSize={14}
+      fontWeight={400}
+      lineHeight={1.4}
+    >
+      {`${role}: `}
+      {profile.uri ? (
+        <MuiLink
+          href={profile.uri}
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+          underline="always"
+        >
+          {profile.label}
+        </MuiLink>
+      ) : (
+        profile.label
+      )}
+    </Typography>
+  );
+};
+
 export const EventCard = ({
   title,
   speaker,
+  host,
   date,
   description,
   link,
@@ -95,7 +147,7 @@ export const EventCard = ({
                 lineHeight: 1.4,
               }}
             >
-              {type}
+              {formatEventType(type)}
             </Typography>
             <Box
               sx={{
@@ -126,15 +178,12 @@ export const EventCard = ({
             >
               {title}
             </Typography>
-            <Typography
-              variant="body2"
-              data-testid="event-card-speaker"
-              fontSize={14}
-              fontWeight={400}
-              lineHeight={1.4}
-            >
-              {speaker && `Speaker: ${speaker}`}
-            </Typography>
+            <EventPerson role="Host" profile={host} testId="event-card-host" />
+            <EventPerson
+              role="Speaker"
+              profile={speaker}
+              testId="event-card-speaker"
+            />
           </Box>
         </Box>
 
