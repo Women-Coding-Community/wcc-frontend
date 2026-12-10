@@ -23,3 +23,6 @@ export const capitalizeWords = (currentPath: string): string => {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize each word
     .join(' '); // Join with space
 };
+
+export const formatMonth = (month: string): string =>
+  month.charAt(0) + month.slice(1).toLowerCase();

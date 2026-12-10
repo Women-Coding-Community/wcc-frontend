@@ -130,6 +130,10 @@
       "menteeSection": {
         "idealMentee": "I am seeking mentees who are enthusiastic about learning and growing in the field of technology. Whether you are a beginner looking to enhance your programming skills or an experienced professional aiming to delve deeper into cloud architecture and e-commerce systems, I am here to support your journey. I value proactive communication, eagerness to learn, and a collaborative spirit. If you are committed to expanding your knowledge and skills in software development, AWS architecture, CI/CD pipelines, and Terraform, I would be delighted to work with you.",
         "additional": "Career Growth and Development, Resume Review, Preparation for Technical Interviews, Leadership and Team Management Skills, Learning Resources and Skill Development Plans.",
+        "longTerm": {
+          "numMentee": 3,
+          "hours": 6
+        },
         "adHoc": [
           {
             "month": "JULY",
@@ -264,6 +268,10 @@
       "menteeSection": {
         "idealMentee": "Admoneo timor desipio.",
         "additional": "Best practices",
+        "longTerm": {
+          "numMentee": 2,
+          "hours": 4
+        },
         "adHoc": [
           {
             "month": "JULY",
