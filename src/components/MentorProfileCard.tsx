@@ -52,7 +52,10 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const FALLBACK_IMAGE = '/profile-illustration-female-fallback.jpg';
-const [LONG_TERM_TYPE, AD_HOC_TYPE] = MENTORSHIP_TYPES;
+const getMentorshipTypeLabel = (value: string) =>
+  MENTORSHIP_TYPES.find((type) => type.value === value)?.label ?? value;
+const LONG_TERM_LABEL = getMentorshipTypeLabel('LONG_TERM');
+const AD_HOC_LABEL = getMentorshipTypeLabel('AD_HOC');
 
 export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   mentor,
