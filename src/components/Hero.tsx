@@ -30,6 +30,8 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
       (!isMobile && img.type === 'desktop'),
   );
   const selectedImage = image ?? images[0];
+  const offsetX = isMobile ? BACKDROP_OFFSET.mobile.x : BACKDROP_OFFSET.desktop;
+  const offsetY = isMobile ? BACKDROP_OFFSET.mobile.y : BACKDROP_OFFSET.desktop;
 
   return (
     <>
@@ -82,15 +84,9 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
             data-testid="hero-image-wrapper"
             sx={{
               position: 'relative',
-              maxWidth: `${IMAGE_WIDTH + BACKDROP_OFFSET.desktop}px`,
-              paddingRight: {
-                xs: `${BACKDROP_OFFSET.mobile.x}px`,
-                sm: `${BACKDROP_OFFSET.desktop}px`,
-              },
-              paddingBottom: {
-                xs: `${BACKDROP_OFFSET.mobile.y}px`,
-                sm: `${BACKDROP_OFFSET.desktop}px`,
-              },
+              maxWidth: `${IMAGE_WIDTH + offsetX}px`,
+              paddingRight: `${offsetX}px`,
+              paddingBottom: `${offsetY}px`,
             }}
           >
             <Box
@@ -98,14 +94,8 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
               data-testid="hero-image-backdrop"
               sx={{
                 position: 'absolute',
-                top: {
-                  xs: `${BACKDROP_OFFSET.mobile.y}px`,
-                  sm: `${BACKDROP_OFFSET.desktop}px`,
-                },
-                left: {
-                  xs: `${BACKDROP_OFFSET.mobile.x}px`,
-                  sm: `${BACKDROP_OFFSET.desktop}px`,
-                },
+                top: `${offsetY}px`,
+                left: `${offsetX}px`,
                 right: 0,
                 bottom: 0,
                 backgroundColor: theme.palette.custom.peach,
