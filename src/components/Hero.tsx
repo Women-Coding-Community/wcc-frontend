@@ -10,9 +10,9 @@ import { LandingPageResponse } from '../utils/types';
 const IMAGE_WIDTH = 647;
 const IMAGE_HEIGHT = 374;
 const IMAGE_RADIUS = '4px';
-const BACKDROP_OFFSET = { 
-  mobile: { x: 18, y: 14 }, 
-  desktop: 25 
+const BACKDROP_OFFSET = {
+  mobile: { x: 18, y: 14 },
+  desktop: 25,
 };
 
 interface HeroProps {
