@@ -11,6 +11,8 @@ const COLORS = {
   softGray: '#F4F0EF',
   linkBlue: '#1A4B66',
   outline: '#71787E',
+  peach: '#FFB59D',
+  steelBlue: '#507C99',
 } as const;
 
 declare module '@mui/material/styles' {
@@ -87,6 +89,8 @@ declare module '@mui/material/styles' {
       studyGroupCardColors: string[];
       linkBlue: string;
       outline: string;
+      peach: string;
+      steelBlue: string;
     };
   }
   interface PaletteOptions {
@@ -97,6 +101,8 @@ declare module '@mui/material/styles' {
       studyGroupCardColors?: string[];
       linkBlue?: string;
       outline?: string;
+      peach?: string;
+      steelBlue?: string;
     };
   }
 
@@ -283,6 +289,8 @@ const theme = createTheme({
       ],
       linkBlue: COLORS.linkBlue,
       outline: COLORS.outline,
+      peach: COLORS.peach,
+      steelBlue: COLORS.steelBlue,
     },
     text: {
       primary: '#1b1919',

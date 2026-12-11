@@ -7,6 +7,14 @@ import { GradientBorderDivider, LinkButton } from '@components';
 import theme from '../theme';
 import { LandingPageResponse } from '../utils/types';
 
+const IMAGE_WIDTH = 647;
+const IMAGE_HEIGHT = 374;
+const IMAGE_RADIUS = '4px';
+const BACKDROP_OFFSET = { 
+  mobile: { x: 18, y: 14 }, 
+  desktop: 25 
+};
+
 interface HeroProps {
   title: string;
   subtitle: string;
@@ -21,6 +29,7 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
       (isMobile && img.type === 'mobile') ||
       (!isMobile && img.type === 'desktop'),
   );
+  const selectedImage = image ?? images[0];
 
   return (
     <>
@@ -69,26 +78,68 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
           </Box>
         </Grid>
         <Grid item xs={12} sm={7} style={{ padding: 0, margin: 0 }}>
-          <Box>
-            {image ? (
+          <Box
+            data-testid="hero-image-wrapper"
+            sx={{
+              position: 'relative',
+              maxWidth: `${IMAGE_WIDTH + BACKDROP_OFFSET.desktop}px`,
+              paddingRight: {
+                xs: `${BACKDROP_OFFSET.mobile.x}px`,
+                sm: `${BACKDROP_OFFSET.desktop}px`,
+              },
+              paddingBottom: {
+                xs: `${BACKDROP_OFFSET.mobile.y}px`,
+                sm: `${BACKDROP_OFFSET.desktop}px`,
+              },
+            }}
+          >
+            <Box
+              aria-hidden="true"
+              data-testid="hero-image-backdrop"
+              sx={{
+                position: 'absolute',
+                top: {
+                  xs: `${BACKDROP_OFFSET.mobile.y}px`,
+                  sm: `${BACKDROP_OFFSET.desktop}px`,
+                },
+                left: {
+                  xs: `${BACKDROP_OFFSET.mobile.x}px`,
+                  sm: `${BACKDROP_OFFSET.desktop}px`,
+                },
+                right: 0,
+                bottom: 0,
+                backgroundColor: theme.palette.custom.peach,
+                borderRadius: IMAGE_RADIUS,
+                zIndex: 0,
+              }}
+            />
+            <Box
+              data-testid="hero-image-frame"
+              sx={{
+                position: 'relative',
+                zIndex: 1,
+                borderRadius: IMAGE_RADIUS,
+                overflow: 'hidden',
+                lineHeight: 0,
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  inset: 0,
+                  background: `linear-gradient(to right, ${theme.palette.custom.steelBlue}, ${theme.palette.custom.peach})`,
+                  opacity: 0.7,
+                  pointerEvents: 'none',
+                },
+              }}
+            >
               <Image
-                src={image.path}
-                alt={image.alt}
-                width={647}
-                height={374}
-                style={{ maxWidth: '100%', height: '100%' }}
+                src={selectedImage.path}
+                alt={selectedImage.alt}
+                width={IMAGE_WIDTH}
+                height={IMAGE_HEIGHT}
+                style={{ width: '100%', height: 'auto' }}
                 priority
               />
-            ) : (
-              <Image
-                src={images[0].path}
-                alt={images[0].alt}
-                width={647}
-                height={374}
-                style={{ maxWidth: '100%', height: '100%' }}
-                priority
-              />
-            )}
+            </Box>
           </Box>
         </Grid>
       </Grid>
