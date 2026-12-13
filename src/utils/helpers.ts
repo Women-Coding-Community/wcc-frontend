@@ -32,7 +32,9 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
 
 export const formatEventType = (eventType: string): string => {
   if (!eventType) return '';
-  if (EVENT_TYPE_LABELS[eventType]) return EVENT_TYPE_LABELS[eventType];
+  if (Object.hasOwn(EVENT_TYPE_LABELS, eventType)) {
+    return EVENT_TYPE_LABELS[eventType];
+  }
   const words = eventType.toLowerCase().split('_').filter(Boolean).join(' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 };

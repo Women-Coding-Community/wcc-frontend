@@ -27,11 +27,16 @@ export class EventCard extends BasePage {
     const eventTitle = this.card.getByTestId('event-card-title');
     await expect(eventTitle).not.toBeEmpty();
 
+    // Host and speaker lines are optional, but a card shows at least one
     const eventSpeaker = this.card.getByTestId('event-card-speaker');
-    await expect(eventSpeaker).toHaveText(/^Speaker:/);
-
     const eventHost = this.card.getByTestId('event-card-host');
-    if ((await eventHost.count()) > 0) {
+    const speakerCount = await eventSpeaker.count();
+    const hostCount = await eventHost.count();
+    expect(speakerCount + hostCount).toBeGreaterThan(0);
+    if (speakerCount > 0) {
+      await expect(eventSpeaker).toHaveText(/^Speaker:/);
+    }
+    if (hostCount > 0) {
       await expect(eventHost).toHaveText(/^Host:/);
     }
 

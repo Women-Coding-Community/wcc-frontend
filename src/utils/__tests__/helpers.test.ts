@@ -17,6 +17,10 @@ describe('formatEventType', () => {
     expect(formatEventType('LIVE_STREAM')).toBe('Live stream');
   });
 
+  it('ignores inherited object keys such as toString', () => {
+    expect(formatEventType('toString')).toBe('Tostring');
+  });
+
   it('returns an empty string for an empty type', () => {
     expect(formatEventType('')).toBe('');
   });
