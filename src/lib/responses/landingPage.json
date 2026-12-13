@@ -97,7 +97,7 @@
         "topics": "Book Club",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/7/d/a/6/600_520892166.webp",
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_537081692.jpeg",
             "alt": "Pragmatic programmer book cover",
             "type": "desktop"
           }
@@ -111,8 +111,8 @@
           "uri": "https://linkedin.host"
         },
         "eventLink": {
-          "label": "Go to Meetup Event",
-          "uri": "https://meetup.com/event1"
+          "label": "View event",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
         }
       }
     ]
@@ -133,7 +133,7 @@
         "topics": "Book Club",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/6/4/c/e/600_522085806.webp",
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536546965.jpeg",
             "alt": "There are two women talking during a productive mentoring session",
             "type": "desktop"
           }
@@ -160,7 +160,7 @@
         "topics": "Tech Talk",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/1/7/b/a/600_522666074.webp?w=750",
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536364590.jpeg",
             "alt": "Event banner with events details",
             "type": "desktop"
           }
@@ -174,8 +174,8 @@
           "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
-          "label": "Go to Meetup event",
-          "uri": "https://www.meetup.com/women-coding-community/events/302579035/"
+          "label": "Watch recording",
+          "uri": "https://youtu.be/auKT-lky9g0"
         }
       }
     ]
