@@ -249,6 +249,39 @@ describe('MentorProfileCard', () => {
     expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
   });
 
+  it('hides long-term details when long-term capacity is paused', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: { numMentee: 0, hours: 0 },
+        adHoc: [],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.queryByText(/Mentoring type:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-Term/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
+  });
+
+  it('shows only the ad-hoc type when long-term capacity is paused', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: { numMentee: 0, hours: 0 },
+        adHoc: [{ month: 'JULY', hours: 2 }],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.getByText(/Mentoring type:/)).toBeInTheDocument();
+    expect(screen.getByText('Ad-Hoc')).toBeInTheDocument();
+    expect(screen.queryByText(/Long-Term/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
+  });
+
   it.each([
     [false, false],
     [false, true],

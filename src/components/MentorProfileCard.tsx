@@ -82,9 +82,10 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
 
   const supportAreas = mentor.skills?.areas ?? [];
   const longTerm = mentor.menteeSection?.longTerm;
+  const hasLongTerm = !!longTerm && longTerm.numMentee > 0;
   const adHoc = mentor.menteeSection?.adHoc ?? [];
   const mentorshipTypes = [
-    ...(longTerm ? [LONG_TERM_LABEL] : []),
+    ...(hasLongTerm ? [LONG_TERM_LABEL] : []),
     ...(adHoc.length > 0 ? [AD_HOC_LABEL] : []),
   ];
 
@@ -263,7 +264,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
               </Typography>
             </Typography>
           ) : null}
-          {longTerm ? (
+          {hasLongTerm ? (
             <Typography variant="body2" sx={detailSx}>
               Long-term mentees:{' '}
               <Typography component="span">{longTerm.numMentee}</Typography>
