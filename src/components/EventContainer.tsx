@@ -68,7 +68,8 @@ export const EventContainer = ({ title, link, items }: EventContainerProps) => {
               <EventCard
                 key={`${event.title}-${event.startDate}`}
                 title={event.title}
-                speaker={event.speakerProfile.label}
+                speaker={event.speakerProfile}
+                host={event.hostProfile}
                 date={date}
                 description={event.description}
                 link={event.eventLink}
