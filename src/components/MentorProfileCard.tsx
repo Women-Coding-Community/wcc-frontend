@@ -76,8 +76,8 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   const longTerm = mentor.menteeSection?.longTerm;
   const adHoc = mentor.menteeSection?.adHoc ?? [];
   const mentorshipTypes = [
-    ...(longTerm ? [LONG_TERM_TYPE.label] : []),
-    ...(adHoc.length > 0 ? [AD_HOC_TYPE.label] : []),
+    ...(longTerm ? [LONG_TERM_LABEL] : []),
+    ...(adHoc.length > 0 ? [AD_HOC_LABEL] : []),
   ];
   const getTechnicalAreaLabel = (area: string): string =>
     TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
