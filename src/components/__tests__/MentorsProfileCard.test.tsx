@@ -155,6 +155,20 @@ describe('MentorProfileCard', () => {
     );
   });
 
+  it('keeps external profile picture URLs unchanged', () => {
+    const externalImagePath =
+      'https://www.womencodingcommunity.com/assets/images/mentors/fernanda_martins.jpeg';
+    renderCard({
+      ...mockMentor,
+      images: [{ ...mockMentor.images[0], path: externalImagePath }],
+    });
+
+    expect(screen.getByAltText('mentor profile image')).toHaveAttribute(
+      'src',
+      externalImagePath,
+    );
+  });
+
   it('uses the fallback image after a load error', () => {
     renderCard(mockMentor);
     const image = screen.getByAltText('mentor profile image');
