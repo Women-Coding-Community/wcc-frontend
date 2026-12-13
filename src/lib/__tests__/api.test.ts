@@ -108,37 +108,15 @@ describe('API Fetch Functions', () => {
 
   describe('fetchData', () => {
     it.each(['test-path', 'mentorship/ad-hoc-timeline'])(
-      'should return data and footer when API calls are successful for %s',
+      'should return data without footer when API call is successful for %s',
       async (path) => {
         const mockData = { key: 'value' };
-        const mockFooterData = { footer: 'Footer content' };
-        const mockPartners = {
-          title: 'Community Partners',
-          items: [{ name: 'SurrealDB' }],
-        };
 
-        mockedAxios.mockImplementation(({ url }: { url: string }) => {
-          if (url.includes(`/${path}`)) {
-            return Promise.resolve({ status: 200, data: mockData });
-          }
-          if (url.endsWith('/footer')) {
-            return Promise.resolve({ status: 200, data: mockFooterData });
-          }
-          if (url.endsWith('/partners')) {
-            return Promise.resolve({
-              status: 200,
-              data: { partners: mockPartners },
-            });
-          }
-          return Promise.reject(new Error(`Unexpected URL: ${url}`));
-        });
+        mockedAxios.mockResolvedValueOnce({ status: 200, data: mockData });
 
         const result = await fetchData(path);
 
-        expect(result).toEqual({
-          data: mockData,
-          footer: { ...mockFooterData, partners: mockPartners },
-        });
+        expect(result).toEqual({ data: mockData });
         expect(mockedAxios).toHaveBeenCalledWith(
           expect.objectContaining({
             url: expect.stringContaining(`/${path}`),
@@ -160,9 +138,7 @@ describe('API Fetch Functions', () => {
       const result = await fetchData('test-path');
 
       expect(result.data).toEqual(mockData);
-      expect(result.footer).toEqual(
-        expect.objectContaining({ title: 'Follow Us', partners: null }),
-      );
+      expect(result).not.toHaveProperty('footer');
     });
 
     it.each([
@@ -185,9 +161,7 @@ describe('API Fetch Functions', () => {
 
       expect(result.data).toEqual(adHocTimeLine);
       expect(result.data.events.items.length).toBeGreaterThan(0);
-      expect(result.footer).toEqual(
-        expect.objectContaining({ title: 'Follow Us' }),
-      );
+      expect(result).not.toHaveProperty('footer');
     });
   });
 });

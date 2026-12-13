@@ -7,6 +7,12 @@ import theme from 'theme';
 
 import { Footer } from '../Footer';
 
+jest.mock('../../../public/icons/slack-icon.svg', () => {
+  const MockSlackIcon = () => <svg data-testid="SlackIcon" />;
+  MockSlackIcon.displayName = 'SlackIcon';
+  return MockSlackIcon;
+});
+
 describe('Footer Component', () => {
   const mockData: FooterResponse = {
     title: 'Connect with Us',
@@ -81,14 +87,48 @@ describe('Footer Component', () => {
     ).toBeInTheDocument();
   });
 
-  it.skip('renders social media icons with correct links', () => {
-    renderComponent();
+  it('renders labelled social icons with their supplied links and skips unknown types', () => {
+    const networks = [
+      { type: 'linkedin', label: 'LinkedIn', icon: 'LinkedInIcon' },
+      { type: 'github', label: 'GitHub', icon: 'GitHubIcon' },
+      { type: 'luma', label: 'Luma', icon: '/icons/luma-icon.svg' },
+      { type: 'youtube', label: 'YouTube', icon: 'YouTubeIcon' },
+      { type: 'instagram', label: 'Instagram', icon: 'InstagramIcon' },
+      { type: 'slack', label: 'Slack', icon: 'SlackIcon' },
+      { type: 'meetup', label: 'Meetup', icon: '/icons/meetup-icon.svg' },
+      { type: 'email', label: 'Email', icon: 'EmailIcon' },
+    ];
+    const network = [
+      ...networks.map(({ type }) => ({
+        type,
+        link: `https://example.com/${type}`,
+      })),
+      { type: 'unknown', link: 'https://example.com/unknown' },
+      { type: 'toString', link: 'https://example.com/toString' },
+    ];
+    render(
+      <ThemeProvider theme={theme}>
+        <Footer {...mockData} network={network} />
+      </ThemeProvider>,
+    );
 
-    const githubLink = screen.getByRole('link', { name: /github/i });
-    const linkedInLink = screen.getByRole('link', { name: /linkedin/i });
-
-    expect(githubLink).toHaveAttribute('href', mockData.network[0].link);
-    expect(linkedInLink).toHaveAttribute('href', mockData.network[1].link);
+    networks.forEach(({ type, label, icon }) => {
+      const link = screen.getByRole('link', { name: label });
+      expect(link).toHaveAttribute('href', `https://example.com/${type}`);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      if (icon.endsWith('.svg')) {
+        expect(link.querySelector('img')).toHaveAttribute('src', icon);
+      } else {
+        expect(link).toContainElement(screen.getByTestId(icon));
+      }
+    });
+    expect(
+      document.querySelector('a[href="https://example.com/unknown"]'),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('a[href="https://example.com/toString"]'),
+    ).not.toBeInTheDocument();
   });
 
   it.skip('renders the website link correctly', () => {

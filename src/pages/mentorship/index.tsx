@@ -4,22 +4,20 @@ import React from 'react';
 
 import {
   BreadCrumbsDynamic,
-  Footer,
   FeedbackSection,
   MentorBecomeCard,
   Title,
 } from '@components';
-import { FooterResponse, MentorshipProgrammeData } from '@utils/types';
+import { MentorshipProgrammeData } from '@utils/types';
 import { fetchData } from 'lib/api';
 import theme from 'theme';
 
 interface MentorshipPageProps {
   mentorship: MentorshipProgrammeData;
-  footer: FooterResponse;
   error: string | null;
 }
 
-const MentorshipPage = ({ mentorship, footer }: MentorshipPageProps) => {
+const MentorshipPage = ({ mentorship }: MentorshipPageProps) => {
   return (
     <>
       <BreadCrumbsDynamic />
@@ -74,7 +72,6 @@ const MentorshipPage = ({ mentorship, footer }: MentorshipPageProps) => {
         title={mentorship.feedbackSection.title}
         feedbacks={mentorship.feedbackSection.feedbacks}
       />
-      <Footer {...footer} />
     </>
   );
 };
@@ -86,7 +83,6 @@ export const getServerSideProps: GetServerSideProps = async () => {
     return {
       props: {
         mentorship: response.data,
-        footer: response.footer,
         error: null,
       },
     };
