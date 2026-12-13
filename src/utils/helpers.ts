@@ -24,6 +24,9 @@ export const capitalizeWords = (currentPath: string): string => {
     .join(' '); // Join with space
 };
 
+export const formatMonth = (month: string): string =>
+  month.charAt(0) + month.slice(1).toLowerCase();
+
 const EVENT_TYPE_LABELS: Record<string, string> = {
   IN_PERSON: 'In person',
   ONLINE_MEETUP: 'Online',
