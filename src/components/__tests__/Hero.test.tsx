@@ -77,6 +77,19 @@ describe('Hero Component', () => {
     expect(screen.getByText(mockData.title)).toBeInTheDocument();
   });
 
+  it('renders the image with a rounded frame and a peach backdrop', () => {
+    renderComponent(false);
+
+    expect(screen.getByTestId('hero-image-frame')).toHaveStyle({
+      borderRadius: '4px',
+      overflow: 'hidden',
+    });
+    expect(screen.getByTestId('hero-image-backdrop')).toHaveStyle({
+      backgroundColor: '#FFB59D',
+      borderRadius: '4px',
+    });
+  });
+
   it('selects the correct image when mobile image is first', () => {
     const mockDataWithMobileFirst: LandingPageResponse['heroSection'] = {
       title: 'Women Coding Community',
