@@ -56,6 +56,14 @@ const getMentorshipTypeLabel = (value: string) =>
   MENTORSHIP_TYPES.find((type) => type.value === value)?.label ?? value;
 const LONG_TERM_LABEL = getMentorshipTypeLabel('LONG_TERM');
 const AD_HOC_LABEL = getMentorshipTypeLabel('AD_HOC');
+const getTechnicalAreaLabel = (area: string): string =>
+  TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
+
+const panelSx = {
+  p: 3,
+  minHeight: 200,
+};
+const detailSx = { mb: 1, fontWeight: 600 };
 
 export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   mentor,
@@ -79,14 +87,6 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
     ...(longTerm ? [LONG_TERM_LABEL] : []),
     ...(adHoc.length > 0 ? [AD_HOC_LABEL] : []),
   ];
-  const getTechnicalAreaLabel = (area: string): string =>
-    TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
-
-  const panelSx = {
-    p: 3,
-    minHeight: 200,
-  };
-  const detailSx = { mb: 1, fontWeight: 600 };
 
   return (
     <Box

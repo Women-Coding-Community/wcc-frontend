@@ -1,17 +1,13 @@
-import { ThemeProvider } from '@mui/material';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 import { Mentor } from '@utils/types';
-import theme from 'theme';
 
 import { MentorProfileCard } from '../MentorProfileCard';
 
 const renderCard = (mentor: Mentor, registrationOpen = true) =>
   render(
-    <ThemeProvider theme={theme}>
-      <MentorProfileCard mentor={mentor} registrationOpen={registrationOpen} />
-    </ThemeProvider>,
+    <MentorProfileCard mentor={mentor} registrationOpen={registrationOpen} />,
   );
 
 const mockMentor: Mentor = {
@@ -130,15 +126,13 @@ describe('MentorProfileCard', () => {
     );
 
     rerender(
-      <ThemeProvider theme={theme}>
-        <MentorProfileCard
-          mentor={{
-            ...mockMentor,
-            images: [{ ...mockMentor.images[0], path: '/another-mentor.jpg' }],
-          }}
-          registrationOpen
-        />
-      </ThemeProvider>,
+      <MentorProfileCard
+        mentor={{
+          ...mockMentor,
+          images: [{ ...mockMentor.images[0], path: '/another-mentor.jpg' }],
+        }}
+        registrationOpen
+      />,
     );
 
     expect(image).toHaveAttribute('src', 'http://localhost/another-mentor.jpg');
