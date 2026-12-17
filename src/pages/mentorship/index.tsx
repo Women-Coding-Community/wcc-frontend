@@ -18,6 +18,8 @@ interface MentorshipPageProps {
 }
 
 const MentorshipPage = ({ mentorship }: MentorshipPageProps) => {
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
   return (
     <>
       <BreadCrumbsDynamic />
@@ -45,29 +47,38 @@ const MentorshipPage = ({ mentorship }: MentorshipPageProps) => {
         </Typography>
       </Box>
 
-      <Grid
-        container
-        style={{
-          background: '#F6FAFE',
-          padding: useMediaQuery(theme.breakpoints.down(544))
-            ? '35px 15px'
-            : '160px 80px',
+      <Box
+        sx={{
+          width: '100%',
+          backgroundColor: theme.palette.primary.light,
+          padding: isMobile ? '35px 15px' : '160px 80px',
         }}
       >
-        <MentorBecomeCard
-          mentorOrMentee="mentor"
-          topics={mentorship.mentorSection.items}
-          buttonUrl={mentorship.mentorSection.link.uri}
-          buttonText={mentorship.mentorSection.link.label}
-        ></MentorBecomeCard>
-        <MentorBecomeCard
-          listTestId="become-mentee-card"
-          mentorOrMentee="mentee"
-          topics={mentorship.menteeSection.items}
-          buttonUrl={mentorship.menteeSection.link.uri}
-          buttonText={mentorship.menteeSection.link.label}
-        ></MentorBecomeCard>
-      </Grid>
+        <Grid
+          container
+          justifyContent="center"
+          sx={{
+            maxWidth: '1128px',
+            mx: 'auto',
+          }}
+        >
+          <MentorBecomeCard
+            title={mentorship.mentorSection.title}
+            description={mentorship.mentorSection.description}
+            topics={mentorship.mentorSection.items}
+            buttonUrl={mentorship.mentorSection.link.uri}
+            buttonText={mentorship.mentorSection.link.label}
+          ></MentorBecomeCard>
+          <MentorBecomeCard
+            listTestId="become-mentee-card"
+            title={mentorship.menteeSection.title}
+            description={mentorship.menteeSection.description}
+            topics={mentorship.menteeSection.items}
+            buttonUrl={mentorship.menteeSection.link.uri}
+            buttonText={mentorship.menteeSection.link.label}
+          ></MentorBecomeCard>
+        </Grid>
+      </Box>
       <FeedbackSection
         title={mentorship.feedbackSection.title}
         feedbacks={mentorship.feedbackSection.feedbacks}
