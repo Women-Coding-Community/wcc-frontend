@@ -37,7 +37,8 @@ export const MentorBecomeCard = ({
         sx={{
           fontWeight: 600,
           color: 'text.primary',
-          lineHeight: '44px',
+          fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' },
+          lineHeight: { xs: '32px', md: '44px' },
         }}
         variant="h4"
       >
@@ -49,7 +50,12 @@ export const MentorBecomeCard = ({
         margin="12px auto 15px"
         gradientColors="linear-gradient(to right, #84B1D0, #FFDEA6, #FFB59D)"
       />
-      <Typography variant="h5">{description}</Typography>
+      <Typography
+        variant="h5"
+        sx={{ fontSize: { xs: '1.125rem', md: '1.5rem' } }}
+      >
+        {description}
+      </Typography>
       <Box
         component="ol"
         data-testid={listTestId}
@@ -64,7 +70,12 @@ export const MentorBecomeCard = ({
       >
         {topics.map((topic: string, index: number) => (
           <li key={`become-topic-${index}`}>
-            <Typography variant="h5">{topic}</Typography>
+            <Typography
+              variant="h5"
+              sx={{ fontSize: { xs: '1rem', md: '1.5rem' } }}
+            >
+              {topic}
+            </Typography>
           </li>
         ))}
       </Box>
@@ -73,7 +84,7 @@ export const MentorBecomeCard = ({
         sx={{
           backgroundColor: 'primary.main',
           borderRadius: '25px',
-          fontSize: '20px',
+          fontSize: { xs: '16px', md: '20px' },
         }}
         href={buttonUrl}
       >
