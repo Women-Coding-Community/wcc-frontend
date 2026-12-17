@@ -1,12 +1,11 @@
-import { Grid, Typography, useMediaQuery, Button } from '@mui/material';
+import { Box, Button, Grid, Typography } from '@mui/material';
 import React from 'react';
-
-import theme from 'theme';
 
 import { GradientBorderDivider } from './GradientBorderDivider';
 
 interface MentorBecomeCardProps {
-  mentorOrMentee: string;
+  title: string;
+  description: string;
   topics: string[];
   buttonText: string;
   buttonUrl: string;
@@ -14,58 +13,79 @@ interface MentorBecomeCardProps {
 }
 
 export const MentorBecomeCard = ({
-  mentorOrMentee,
+  title,
+  description,
   topics,
   buttonText,
   buttonUrl,
   listTestId,
 }: MentorBecomeCardProps) => {
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   return (
     <Grid
-      style={{
-        padding: '15px',
-      }}
       item
       xs={12}
       sm={6}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        p: '15px',
+        textAlign: 'center',
+      }}
     >
       <Typography
         sx={{
           fontWeight: 600,
-          color: '#181C20',
-          lineHeight: '44px',
+          color: 'text.primary',
+          fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' },
+          lineHeight: { xs: '32px', md: '44px' },
         }}
         variant="h4"
       >
-        Become a {mentorOrMentee}
+        {title}
       </Typography>
       <GradientBorderDivider
         height="4px"
         width="80%"
-        margin={isMobile ? '12px 0' : 'auto auto  15px 0'}
+        margin="12px auto 15px"
         gradientColors="linear-gradient(to right, #84B1D0, #FFDEA6, #FFB59D)"
       />
-      <Typography variant={'h5'}>
-        You should become a {mentorOrMentee} if you:
+      <Typography
+        variant="h5"
+        sx={{ fontSize: { xs: '1.125rem', md: '1.5rem' } }}
+      >
+        {description}
       </Typography>
-
-      <ol data-testid={listTestId}>
-        {topics.map((topic: any, index: number) => (
-          <li
-            style={{ fontSize: '24px' }}
-            key={`become-${mentorOrMentee}-topic-${index}`}
+      <Box
+        component="ol"
+        data-testid={listTestId}
+        sx={{
+          width: '100%',
+          maxWidth: '480px',
+          mx: 'auto',
+          my: 2,
+          pl: 3,
+          textAlign: 'left',
+        }}
+      >
+        {topics.map((topic: string, index: number) => (
+          <Box
+            component="li"
+            key={`become-topic-${index}`}
+            sx={{ fontSize: { xs: '1rem', md: '1.5rem' } }}
           >
-            <Typography variant="h5">{topic}</Typography>
-          </li>
+            <Typography variant="h5" sx={{ fontSize: 'inherit' }}>
+              {topic}
+            </Typography>
+          </Box>
         ))}
-      </ol>
+      </Box>
       <Button
         variant="contained"
         sx={{
-          backgroundColor: '#226488',
+          backgroundColor: 'primary.main',
           borderRadius: '25px',
-          fontSize: '20px',
+          fontSize: { xs: '16px', md: '20px' },
         }}
         href={buttonUrl}
       >
