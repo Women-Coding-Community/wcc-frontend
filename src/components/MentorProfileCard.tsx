@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 
 import { LinkButton } from '@components';
 import { formatMonth } from '@utils/helpers';
+import { getGoogleDriveDirectLink } from '@utils/image-utils';
 import { MENTORSHIP_TYPES, TECHNICAL_AREAS } from '@utils/mentorshipConstants';
 import { useIsMobile } from '@utils/theme-utils';
 import { Mentor, Network } from '@utils/types';
@@ -77,7 +78,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   const [failedPath, setFailedPath] = useState<string | undefined>();
   const imgSrc =
     mentorImagePath && mentorImagePath !== failedPath
-      ? mentorImagePath
+      ? getGoogleDriveDirectLink(mentorImagePath)
       : FALLBACK_IMAGE;
 
   const supportAreas = mentor.skills?.areas ?? [];
