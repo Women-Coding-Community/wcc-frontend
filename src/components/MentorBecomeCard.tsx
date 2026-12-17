@@ -69,14 +69,15 @@ export const MentorBecomeCard = ({
         }}
       >
         {topics.map((topic: string, index: number) => (
-          <li key={`become-topic-${index}`}>
-            <Typography
-              variant="h5"
-              sx={{ fontSize: { xs: '1rem', md: '1.5rem' } }}
-            >
+          <Box
+            component="li"
+            key={`become-topic-${index}`}
+            sx={{ fontSize: { xs: '1rem', md: '1.5rem' } }}
+          >
+            <Typography variant="h5" sx={{ fontSize: 'inherit' }}>
               {topic}
             </Typography>
-          </li>
+          </Box>
         ))}
       </Box>
       <Button
