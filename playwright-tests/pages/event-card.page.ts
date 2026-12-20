@@ -12,9 +12,10 @@ export class EventCard extends BasePage {
   async verifyCardStructure(): Promise<void> {
     await expect(this.card).toBeVisible();
 
-    // Event type label (e.g., "IN_PERSON", "ONLINE_MEETUP")
+    // Event type label (e.g., "In person", "Online", "Hybrid")
     const eventType = this.card.getByTestId('event-card-type');
-    await expect(eventType).toHaveText(/^[A-Z_]+$/);
+    await expect(eventType).toHaveText(/^(In person|Online|Hybrid)$/);
+    await expect(eventType).not.toContainText(/meetup/i);
 
     // Date format example: "Thu, May 30, 2024, 8:00 PM CEST - 9:30 PM CEST"
     // Pattern: DayAbbr + content + Year(4 digits) + content + time
@@ -26,8 +27,18 @@ export class EventCard extends BasePage {
     const eventTitle = this.card.getByTestId('event-card-title');
     await expect(eventTitle).not.toBeEmpty();
 
+    // Host and speaker lines are optional, but a card shows at least one
     const eventSpeaker = this.card.getByTestId('event-card-speaker');
-    await expect(eventSpeaker).toHaveText(/^Speaker:/);
+    const eventHost = this.card.getByTestId('event-card-host');
+    const speakerCount = await eventSpeaker.count();
+    const hostCount = await eventHost.count();
+    expect(speakerCount + hostCount).toBeGreaterThan(0);
+    if (speakerCount > 0) {
+      await expect(eventSpeaker).toHaveText(/^Speaker:/);
+    }
+    if (hostCount > 0) {
+      await expect(eventHost).toHaveText(/^Host:/);
+    }
 
     const eventDescription = this.card.getByTestId('event-card-description');
     await expect(eventDescription).not.toBeEmpty();

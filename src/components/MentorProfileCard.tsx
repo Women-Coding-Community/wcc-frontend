@@ -8,7 +8,9 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 
 import { LinkButton } from '@components';
+import { formatMonth } from '@utils/helpers';
 import { getGoogleDriveDirectLink } from '@utils/image-utils';
+import { MENTORSHIP_TYPES, TECHNICAL_AREAS } from '@utils/mentorshipConstants';
 import { useIsMobile } from '@utils/theme-utils';
 import { Mentor, Network } from '@utils/types';
 
@@ -51,6 +53,18 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const FALLBACK_IMAGE = '/profile-illustration-female-fallback.jpg';
+const getMentorshipTypeLabel = (value: string) =>
+  MENTORSHIP_TYPES.find((type) => type.value === value)?.label ?? value;
+const LONG_TERM_LABEL = getMentorshipTypeLabel('LONG_TERM');
+const AD_HOC_LABEL = getMentorshipTypeLabel('AD_HOC');
+const getTechnicalAreaLabel = (area: string): string =>
+  TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
+
+const panelSx = {
+  p: 3,
+  minHeight: 200,
+};
+const detailSx = { mb: 1, fontWeight: 600 };
 
 export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   mentor,
@@ -61,12 +75,20 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
     setTab(newValue);
   const isMobile = useIsMobile();
   const mentorImagePath = mentor.images?.[0]?.path;
-  const imagePath = mentorImagePath
-    ? getGoogleDriveDirectLink(mentorImagePath)
-    : undefined;
   const [failedPath, setFailedPath] = useState<string | undefined>();
   const imgSrc =
-    imagePath && imagePath !== failedPath ? imagePath : FALLBACK_IMAGE;
+    mentorImagePath && mentorImagePath !== failedPath
+      ? getGoogleDriveDirectLink(mentorImagePath)
+      : FALLBACK_IMAGE;
+
+  const supportAreas = mentor.skills?.areas ?? [];
+  const longTerm = mentor.menteeSection?.longTerm;
+  const hasLongTerm = !!longTerm && longTerm.numMentee > 0;
+  const adHoc = mentor.menteeSection?.adHoc ?? [];
+  const mentorshipTypes = [
+    ...(hasLongTerm ? [LONG_TERM_LABEL] : []),
+    ...(adHoc.length > 0 ? [AD_HOC_LABEL] : []),
+  ];
 
   return (
     <Box
@@ -113,7 +135,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             width={120}
             height={120}
             unoptimized
-            onError={() => setFailedPath(imagePath)}
+            onError={() => setFailedPath(mentorImagePath)}
             style={{
               objectFit: 'cover',
               borderRadius: '100%',
@@ -182,17 +204,8 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             <Tab label="Resources" value={3} />
           ) : null}
         </Tabs>
-        <TabPanel
-          value={tab}
-          index={0}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }} pb={1}>
+        <TabPanel value={tab} index={0} sx={panelSx}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, pb: 1 }}>
             {mentor?.position}, {mentor?.companyName}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
@@ -227,81 +240,72 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             Bio: {mentor.bio}
           </Typography>
         </TabPanel>
-        <TabPanel
-          value={tab}
-          index={1}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Skills & Support Areas
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+        <TabPanel value={tab} index={1} sx={panelSx}>
+          <Typography variant="body2" sx={detailSx}>
             Tech Experience in years:{' '}
             <Typography component="span">
               {mentor.skills?.yearsExperience ?? 'N/A'}
             </Typography>
           </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+          {supportAreas.length > 0 ? (
+            <Typography variant="body2" sx={detailSx}>
+              Support areas:{' '}
+              <Typography component="span">
+                {supportAreas
+                  .map((area) => getTechnicalAreaLabel(area.technicalArea))
+                  .join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          {mentorshipTypes.length > 0 ? (
+            <Typography variant="body2" sx={detailSx}>
+              Mentoring type:{' '}
+              <Typography component="span">
+                {mentorshipTypes.join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          {hasLongTerm ? (
+            <Typography variant="body2" sx={detailSx}>
+              Long-term mentees:{' '}
+              <Typography component="span">{longTerm.numMentee}</Typography>
+            </Typography>
+          ) : null}
+          {adHoc.length > 0 ? (
+            <Typography variant="body2" sx={detailSx}>
+              Ad-hoc availability:{' '}
+              <Typography component="span">
+                {adHoc
+                  .map(
+                    ({ month, hours }) =>
+                      `${formatMonth(month)}: ${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+                  )
+                  .join(', ')}
+              </Typography>
+            </Typography>
+          ) : null}
+          <Typography variant="body2" sx={detailSx}>
             Language{(mentor.spokenLanguages?.length ?? 0) > 1 ? 's' : ''}:{' '}
             <Typography component="span">
               {mentor.spokenLanguages?.join(', ') || 'N/A'}
             </Typography>
           </Typography>
-          {/* <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Mentorship types:{' '}
-            <Typography component="span">
-              {mentor.menteeSection?.mentorshipType?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography> */}
-          {/*
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Availability: {/* question: these are capitalised */}{' '}
-          {/* <Typography component="span">
-              {mentor.menteeSection.additional?.months?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Hours per month:{' '}
-            <Typography component="span">
-              {mentor.menteeSection.availability?.hours} hours
-            </Typography>
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            Focus:{' '}
-            <Typography component="span">
-              {mentor.menteeSection?.additional?.join(', ') || 'N/A'}
-            </Typography>
-          </Typography> */}
           {mentor.menteeSection?.idealMentee ? (
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+            <Typography variant="body2" sx={detailSx}>
               Ideal Mentee:{' '}
               <Typography component="span">
                 {mentor.menteeSection?.idealMentee}
               </Typography>
             </Typography>
           ) : null}
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+          <Typography variant="body2" sx={detailSx}>
             Additional:{' '}
             <Typography component="span">
               {mentor.menteeSection?.additional || 'N/A'}
             </Typography>
           </Typography>
         </TabPanel>
-        <TabPanel
-          value={tab}
-          index={2}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
+        <TabPanel value={tab} index={2} sx={panelSx}>
           <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
             Reviews
           </Typography>
@@ -331,16 +335,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           )}
         </TabPanel>
         {/* // this needs a proper example */}
-        <TabPanel
-          value={tab}
-          index={3}
-          sx={{
-            overflow: 'scroll',
-            textOverflow: 'ellipsis',
-            height: '200px',
-            padding: 3,
-          }}
-        >
+        <TabPanel value={tab} index={3} sx={panelSx}>
           <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
             Resources
           </Typography>

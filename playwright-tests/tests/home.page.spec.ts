@@ -68,8 +68,10 @@ test.describe('Validate Home Page', () => {
       const newPage = await eventCard.clickCtaAndWaitForNewPage();
 
       const url = newPage.url();
-      const isValidDomain =
-        url.includes('github.com') || url.includes('meetup.com');
+      const isValidDomain = ['github.com', 'youtu', 'luma.com'].some((domain) =>
+        url.includes(domain),
+      );
+      expect(url).not.toContain('meetup.com');
       expect(isValidDomain).toBeTruthy();
 
       await newPage.close();

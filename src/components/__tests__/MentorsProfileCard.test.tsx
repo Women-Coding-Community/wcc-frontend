@@ -5,6 +5,11 @@ import { Mentor } from '@utils/types';
 
 import { MentorProfileCard } from '../MentorProfileCard';
 
+const renderCard = (mentor: Mentor, registrationOpen = true) =>
+  render(
+    <MentorProfileCard mentor={mentor} registrationOpen={registrationOpen} />,
+  );
+
 const mockMentor: Mentor = {
   id: 1,
   fullName: 'Test Mentor',
@@ -50,6 +55,7 @@ const mockMentor: Mentor = {
     idealMentee:
       'Motivated learners seeking growth in cloud and backend technologies.',
     additional: 'Flexible with time zones and communication preferences.',
+    longTerm: { numMentee: 3, hours: 6 },
     adHoc: [
       { month: 'JULY', hours: 4 },
       { month: 'AUGUST', hours: 4 },
@@ -72,7 +78,7 @@ const mockMentor: Mentor = {
 
 describe('MentorProfileCard', () => {
   it('renders mentor basic info', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
     expect(screen.getByText('Test Mentor')).toBeInTheDocument();
     expect(screen.getByText(/Senior Software Engineer/)).toBeInTheDocument();
     expect(screen.getByText(/ABC Technology Company/)).toBeInTheDocument();
@@ -93,7 +99,7 @@ describe('MentorProfileCard', () => {
       menteeSection: undefined,
     } as unknown as Mentor;
 
-    render(<MentorProfileCard mentor={sparseMentor} registrationOpen />);
+    renderCard(sparseMentor);
 
     expect(screen.getByText('Test Mentor')).toBeInTheDocument();
     expect(screen.getByText('Based in: London')).toBeInTheDocument();
@@ -112,9 +118,7 @@ describe('MentorProfileCard', () => {
   });
 
   it('updates the image when the mentor changes', () => {
-    const { rerender } = render(
-      <MentorProfileCard mentor={mockMentor} registrationOpen />,
-    );
+    const { rerender } = renderCard(mockMentor);
     const image = screen.getByAltText('mentor profile image');
     expect(image).toHaveAttribute(
       'src',
@@ -134,30 +138,39 @@ describe('MentorProfileCard', () => {
     expect(image).toHaveAttribute('src', 'http://localhost/another-mentor.jpg');
   });
 
-  it('converts Google Drive profile photo URLs to direct image URLs', () => {
-    render(
-      <MentorProfileCard
-        mentor={{
-          ...mockMentor,
-          images: [
-            {
-              ...mockMentor.images[0],
-              path: 'https://drive.google.com/file/d/1abc-123_xyz/view?usp=sharing',
-            },
-          ],
-        }}
-        registrationOpen
-      />,
-    );
+  it('uses a direct image URL for Google Drive profile pictures', () => {
+    renderCard({
+      ...mockMentor,
+      images: [
+        {
+          ...mockMentor.images[0],
+          path: 'https://drive.google.com/file/d/file-id/view?usp=drivesdk',
+        },
+      ],
+    });
 
     expect(screen.getByAltText('mentor profile image')).toHaveAttribute(
       'src',
-      'https://drive.google.com/uc?id=1abc-123_xyz&export=download',
+      'https://drive.google.com/uc?id=file-id&export=download',
+    );
+  });
+
+  it('keeps external profile picture URLs unchanged', () => {
+    const externalImagePath =
+      'https://www.womencodingcommunity.com/assets/images/mentors/fernanda_martins.jpeg';
+    renderCard({
+      ...mockMentor,
+      images: [{ ...mockMentor.images[0], path: externalImagePath }],
+    });
+
+    expect(screen.getByAltText('mentor profile image')).toHaveAttribute(
+      'src',
+      externalImagePath,
     );
   });
 
   it('uses the fallback image after a load error', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
     const image = screen.getByAltText('mentor profile image');
 
     fireEvent.error(image);
@@ -174,7 +187,7 @@ describe('MentorProfileCard', () => {
   });
 
   it('renders social network icons with correct links', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
     expect(screen.getAllByRole('link')[1]).toHaveAttribute(
       'href',
       'https://linkedin.com/in/test',
@@ -186,7 +199,7 @@ describe('MentorProfileCard', () => {
   });
 
   it('opens social network links in a new tab safely', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
 
     const networkLinks = screen
       .getAllByRole('link')
@@ -204,7 +217,7 @@ describe('MentorProfileCard', () => {
   });
 
   it('shows the correct tab content when tabs are clicked', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
     // Presentation tab is default
     expect(
       screen.getByText(/Based in: London, United Kingdom/),
@@ -214,6 +227,15 @@ describe('MentorProfileCard', () => {
     fireEvent.click(screen.getByText('Skills & Support Areas'));
     expect(screen.getByText(/Tech Experience in years:/)).toBeInTheDocument();
     expect(screen.getByText(/10/)).toBeInTheDocument();
+    expect(screen.getByText(/Support areas:/)).toBeInTheDocument();
+    expect(screen.getByText(/Backend, Cloud/)).toBeInTheDocument();
+    expect(screen.getByText(/Mentoring type:/)).toBeInTheDocument();
+    expect(screen.getByText(/Long-Term, Ad-Hoc/)).toBeInTheDocument();
+    expect(screen.getByText(/Long-term mentees:/)).toHaveTextContent('3');
+    expect(screen.getByText(/Ad-hoc availability:/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/July: 4 hours, August: 4 hours/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/French/)).toBeInTheDocument();
     expect(screen.getByText(/Flexible with time zones/)).toBeInTheDocument();
 
@@ -224,6 +246,73 @@ describe('MentorProfileCard', () => {
     expect(screen.getAllByTestId('StarIcon').length).toBe(5);
   });
 
+  it('shows long-term capacity without ad-hoc details for long-term-only mentors', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: { numMentee: 2, hours: 4 },
+        adHoc: [],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.getByText(/Mentoring type:/)).toBeInTheDocument();
+    expect(screen.getByText('Long-Term')).toBeInTheDocument();
+    expect(screen.getByText(/Long-term mentees:/)).toHaveTextContent('2');
+    expect(screen.queryByText(/Ad-hoc availability:/)).not.toBeInTheDocument();
+  });
+
+  it('shows ad-hoc hours without long-term capacity for ad-hoc-only mentors', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: null,
+        adHoc: [{ month: 'JULY', hours: 2 }],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.getByText(/Mentoring type:/)).toBeInTheDocument();
+    expect(screen.getByText('Ad-Hoc')).toBeInTheDocument();
+    expect(screen.getByText(/July: 2 hours/)).toBeInTheDocument();
+    expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
+  });
+
+  it('hides long-term details when long-term capacity is paused', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: { numMentee: 0, hours: 0 },
+        adHoc: [],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.queryByText(/Mentoring type:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-Term/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
+  });
+
+  it('shows only the ad-hoc type when long-term capacity is paused', () => {
+    renderCard({
+      ...mockMentor,
+      menteeSection: {
+        ...mockMentor.menteeSection,
+        longTerm: { numMentee: 0, hours: 0 },
+        adHoc: [{ month: 'JULY', hours: 2 }],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Skills & Support Areas'));
+    expect(screen.getByText(/Mentoring type:/)).toBeInTheDocument();
+    expect(screen.getByText('Ad-Hoc')).toBeInTheDocument();
+    expect(screen.queryByText(/Long-Term/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Long-term mentees:/)).not.toBeInTheDocument();
+  });
+
   it.each([
     [false, false],
     [false, true],
@@ -232,27 +321,20 @@ describe('MentorProfileCard', () => {
   ])(
     'shows matching panels with reviews=%s and resources=%s',
     (hasReviews, hasResources) => {
-      render(
-        <MentorProfileCard
-          registrationOpen
-          mentor={{
-            ...mockMentor,
-            feedbackSection: hasReviews
-              ? mockMentor.feedbackSection
-              : undefined,
-            resources: hasResources
-              ? [
-                  {
-                    id: 'resource-1',
-                    name: 'Mentoring guide',
-                    description: 'A guide for mentees.',
-                    type: 'article',
-                  },
-                ]
-              : [],
-          }}
-        />,
-      );
+      renderCard({
+        ...mockMentor,
+        feedbackSection: hasReviews ? mockMentor.feedbackSection : undefined,
+        resources: hasResources
+          ? [
+              {
+                id: 'resource-1',
+                name: 'Mentoring guide',
+                description: 'A guide for mentees.',
+                type: 'article',
+              },
+            ]
+          : [],
+      });
 
       const expectedTabs = [
         ['Presentation', 'Bio: Experienced engineer and mentor.'],
@@ -282,14 +364,14 @@ describe('MentorProfileCard', () => {
   );
 
   it('renders the Apply for this mentor link when registration is open', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
+    renderCard(mockMentor);
     expect(
       screen.getByRole('link', { name: /apply for this mentor/i }),
     ).toBeInTheDocument();
   });
 
   it('disables Apply button when registration is closed', () => {
-    render(<MentorProfileCard mentor={mockMentor} registrationOpen={false} />);
+    renderCard(mockMentor, false);
     expect(
       screen.getByRole('button', { name: /apply for this mentor/i }),
     ).toBeDisabled();

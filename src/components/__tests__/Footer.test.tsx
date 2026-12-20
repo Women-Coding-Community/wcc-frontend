@@ -95,7 +95,6 @@ describe('Footer Component', () => {
       { type: 'youtube', label: 'YouTube', icon: 'YouTubeIcon' },
       { type: 'instagram', label: 'Instagram', icon: 'InstagramIcon' },
       { type: 'slack', label: 'Slack', icon: 'SlackIcon' },
-      { type: 'meetup', label: 'Meetup', icon: '/icons/meetup-icon.svg' },
       { type: 'email', label: 'Email', icon: 'EmailIcon' },
     ];
     const network = [
@@ -105,6 +104,7 @@ describe('Footer Component', () => {
       })),
       { type: 'unknown', link: 'https://example.com/unknown' },
       { type: 'toString', link: 'https://example.com/toString' },
+      { type: 'meetup', link: 'https://example.com/meetup' },
     ];
     render(
       <ThemeProvider theme={theme}>
@@ -128,6 +128,9 @@ describe('Footer Component', () => {
     ).not.toBeInTheDocument();
     expect(
       document.querySelector('a[href="https://example.com/toString"]'),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('a[href="https://example.com/meetup"]'),
     ).not.toBeInTheDocument();
   });
 

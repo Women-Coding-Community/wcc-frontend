@@ -220,8 +220,8 @@ export interface Item {
   endDate: string;
   topics: string;
   images: Image[];
-  speakerProfile: SpeakerProfile;
-  hostProfile: HostProfile;
+  speakerProfile?: SpeakerProfile;
+  hostProfile?: HostProfile;
   eventLink: EventLink;
 }
 
@@ -238,12 +238,12 @@ export type FormattedImage = Image & { __formatted: true };
 
 export interface SpeakerProfile {
   label: string;
-  uri: string;
+  uri?: string;
 }
 
 export interface HostProfile {
   label: string;
-  uri: string;
+  uri?: string;
 }
 
 export interface EventLink {
@@ -263,6 +263,11 @@ export type SkillLanguage = {
 
 export type AdHocAvailability = {
   month: string;
+  hours: number;
+};
+
+export type LongTermAvailability = {
+  numMentee: number;
   hours: number;
 };
 
@@ -293,6 +298,7 @@ export type Mentor = {
   menteeSection: {
     idealMentee: string;
     additional: string;
+    longTerm?: LongTermAvailability | null;
     adHoc: AdHocAvailability[];
   };
   acceptMale: boolean;

@@ -23,3 +23,21 @@ export const capitalizeWords = (currentPath: string): string => {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize each word
     .join(' '); // Join with space
 };
+
+export const formatMonth = (month: string): string =>
+  month.charAt(0) + month.slice(1).toLowerCase();
+
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  IN_PERSON: 'In person',
+  ONLINE_MEETUP: 'Online',
+  HYBRID: 'Hybrid',
+};
+
+export const formatEventType = (eventType: string): string => {
+  if (!eventType) return '';
+  if (Object.hasOwn(EVENT_TYPE_LABELS, eventType)) {
+    return EVENT_TYPE_LABELS[eventType];
+  }
+  const words = eventType.toLowerCase().split('_').filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
