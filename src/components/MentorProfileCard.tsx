@@ -8,6 +8,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 
 import { LinkButton } from '@components';
+import { getGoogleDriveDirectLink } from '@utils/image-utils';
 import { useIsMobile } from '@utils/theme-utils';
 import { Mentor, Network } from '@utils/types';
 
@@ -60,11 +61,12 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
     setTab(newValue);
   const isMobile = useIsMobile();
   const mentorImagePath = mentor.images?.[0]?.path;
+  const imagePath = mentorImagePath
+    ? getGoogleDriveDirectLink(mentorImagePath)
+    : undefined;
   const [failedPath, setFailedPath] = useState<string | undefined>();
   const imgSrc =
-    mentorImagePath && mentorImagePath !== failedPath
-      ? mentorImagePath
-      : FALLBACK_IMAGE;
+    imagePath && imagePath !== failedPath ? imagePath : FALLBACK_IMAGE;
 
   return (
     <Box
@@ -111,7 +113,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             width={120}
             height={120}
             unoptimized
-            onError={() => setFailedPath(mentorImagePath)}
+            onError={() => setFailedPath(imagePath)}
             style={{
               objectFit: 'cover',
               borderRadius: '100%',

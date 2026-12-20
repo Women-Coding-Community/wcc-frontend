@@ -134,6 +134,28 @@ describe('MentorProfileCard', () => {
     expect(image).toHaveAttribute('src', 'http://localhost/another-mentor.jpg');
   });
 
+  it('converts Google Drive profile photo URLs to direct image URLs', () => {
+    render(
+      <MentorProfileCard
+        mentor={{
+          ...mockMentor,
+          images: [
+            {
+              ...mockMentor.images[0],
+              path: 'https://drive.google.com/file/d/1abc-123_xyz/view?usp=sharing',
+            },
+          ],
+        }}
+        registrationOpen
+      />,
+    );
+
+    expect(screen.getByAltText('mentor profile image')).toHaveAttribute(
+      'src',
+      'https://drive.google.com/uc?id=1abc-123_xyz&export=download',
+    );
+  });
+
   it('uses the fallback image after a load error', () => {
     render(<MentorProfileCard mentor={mockMentor} registrationOpen />);
     const image = screen.getByAltText('mentor profile image');
