@@ -345,6 +345,48 @@ describe('MentorProfileCard', () => {
     expect(within(tabpanel).queryAllByTestId('StarIcon')).toHaveLength(0);
   });
 
+  it('counts only rated reviews in the average summary and falls back to Anonymous for whitespace-only names', () => {
+    renderCard({
+      ...mockMentor,
+      feedbackSection: {
+        title: 'Reviews',
+        feedbacks: [
+          {
+            rating: '5',
+            date: '2026-05-01',
+            feedback: 'First paragraph.\n\nSecond paragraph.',
+            name: '   ',
+            type: 'Long-Term',
+          },
+          {
+            rating: null,
+            year: 2026,
+            feedback: 'Unrated thank-you note.',
+            name: 'Clara',
+            type: 'Ad-Hoc',
+          },
+        ],
+      },
+    });
+
+    const summary = screen.getByTestId('mentor-rating-summary');
+    expect(summary).toHaveAttribute('role', 'img');
+    expect(summary).toHaveAttribute(
+      'aria-label',
+      'Average rating 5.0 out of 5 from 1 review',
+    );
+    expect(summary).toHaveTextContent('5.0');
+    expect(summary).toHaveTextContent('(1 review)');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
+    const tabpanel = screen.getByRole('tabpanel');
+    expect(
+      within(tabpanel).getByText('5.0 / 5 (1 review)'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Clara')).toBeInTheDocument();
+  });
+
   it('hides the Reviews tab and rating summary when feedbacks list is empty', () => {
     renderCard({
       ...mockMentor,

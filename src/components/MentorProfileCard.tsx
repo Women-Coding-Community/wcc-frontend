@@ -71,7 +71,14 @@ const parseRating = (rating?: string | number | null): number | null => {
   return parsed;
 };
 
-const getAverageRating = (feedbacks: MentorFeedbackItem[]): number | null => {
+type RatingSummary = {
+  average: number;
+  ratedCount: number;
+};
+
+const getRatingSummary = (
+  feedbacks: MentorFeedbackItem[],
+): RatingSummary | null => {
   const validRatings = feedbacks
     .map((item) => parseRating(item.rating))
     .filter((value): value is number => value !== null);
@@ -80,9 +87,11 @@ const getAverageRating = (feedbacks: MentorFeedbackItem[]): number | null => {
     return null;
   }
 
-  return (
-    validRatings.reduce((sum, value) => sum + value, 0) / validRatings.length
-  );
+  return {
+    average:
+      validRatings.reduce((sum, value) => sum + value, 0) / validRatings.length,
+    ratedCount: validRatings.length,
+  };
 };
 
 const formatReviewCount = (count: number): string =>
@@ -128,7 +137,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   ];
   const feedbacks = mentor.feedbackSection?.feedbacks ?? [];
   const hasReviews = feedbacks.length > 0;
-  const averageRating = getAverageRating(feedbacks);
+  const ratingSummary = getRatingSummary(feedbacks);
 
   return (
     <Box
@@ -183,9 +192,10 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           />
         </Box>
         <Typography variant="h6">{mentor.fullName}</Typography>
-        {averageRating !== null ? (
+        {ratingSummary !== null ? (
           <Box
             data-testid="mentor-rating-summary"
+            role="img"
             sx={{
               display: 'flex',
               alignItems: 'center',
@@ -194,20 +204,29 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
               mt: 0.5,
               mb: 1,
             }}
-            aria-label={`Average rating ${averageRating.toFixed(1)} out of 5 from ${formatReviewCount(feedbacks.length)}`}
+            aria-label={`Average rating ${ratingSummary.average.toFixed(1)} out of 5 from ${formatReviewCount(ratingSummary.ratedCount)}`}
           >
             <Rating
-              value={averageRating}
+              value={ratingSummary.average}
               precision={0.1}
               readOnly
               size="small"
+              aria-hidden="true"
               sx={{ color: 'primary.main' }}
             />
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {averageRating.toFixed(1)}
+            <Typography
+              variant="body2"
+              aria-hidden="true"
+              sx={{ fontWeight: 600 }}
+            >
+              {ratingSummary.average.toFixed(1)}
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              ({formatReviewCount(feedbacks.length)})
+            <Typography
+              variant="caption"
+              aria-hidden="true"
+              sx={{ color: 'text.secondary' }}
+            >
+              ({formatReviewCount(ratingSummary.ratedCount)})
             </Typography>
           </Box>
         ) : null}
@@ -385,10 +404,10 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               Reviews
             </Typography>
-            {averageRating !== null ? (
+            {ratingSummary !== null ? (
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {averageRating.toFixed(1)} / 5 (
-                {formatReviewCount(feedbacks.length)})
+                {ratingSummary.average.toFixed(1)} / 5 (
+                {formatReviewCount(ratingSummary.ratedCount)})
               </Typography>
             ) : null}
           </Box>
@@ -436,14 +455,21 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
                     {meta}
                   </Typography>
                 ) : null}
-                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mb: 0.5,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {feedback.feedback}
                 </Typography>
                 <Typography
                   variant="caption"
                   sx={{ color: 'text.secondary', display: 'block' }}
                 >
-                  By {feedback.name || 'Anonymous'}
+                  By {feedback.name?.trim() || 'Anonymous'}
                 </Typography>
               </Box>
             );
