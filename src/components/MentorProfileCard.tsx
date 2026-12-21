@@ -414,7 +414,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
                     role="img"
                     aria-label={`Rated ${parsedRating} out of 5 stars`}
                   >
-                    {[...Array(starCount)].map((_, i) => (
+                    {Array.from({ length: starCount }, (_, i) => (
                       <StarIcon
                         key={i}
                         sx={{ color: 'primary.main', fontSize: 20 }}

@@ -244,7 +244,7 @@ describe('MentorProfileCard', () => {
     const tabpanel = screen.getByRole('tabpanel');
     expect(within(tabpanel).getByText('Great mentor!')).toBeInTheDocument();
     // Check for star icons (5 stars) inside the review panel
-    expect(within(tabpanel).getAllByTestId('StarIcon').length).toBe(5);
+    expect(within(tabpanel).getAllByTestId('StarIcon')).toHaveLength(5);
     expect(within(tabpanel).getByText('5/5')).toBeInTheDocument();
     expect(
       within(tabpanel).getByText('2024-05-01 · mentee'),
