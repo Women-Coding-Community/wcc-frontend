@@ -3,7 +3,7 @@ import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import PublicIcon from '@mui/icons-material/Public';
 import StarIcon from '@mui/icons-material/Star';
 import TwitterIcon from '@mui/icons-material/Twitter';
-import { Box, Icon, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Icon, Rating, Tab, Tabs, Typography } from '@mui/material';
 import Image from 'next/image';
 import React, { useState } from 'react';
 
@@ -12,7 +12,7 @@ import { formatMonth } from '@utils/helpers';
 import { getGoogleDriveDirectLink } from '@utils/image-utils';
 import { MENTORSHIP_TYPES, TECHNICAL_AREAS } from '@utils/mentorshipConstants';
 import { useIsMobile } from '@utils/theme-utils';
-import { Mentor, Network } from '@utils/types';
+import { Mentor, MentorFeedbackItem, Network } from '@utils/types';
 
 type MentorProfileCardProps = {
   mentor: Mentor;
@@ -60,6 +60,43 @@ const AD_HOC_LABEL = getMentorshipTypeLabel('AD_HOC');
 const getTechnicalAreaLabel = (area: string): string =>
   TECHNICAL_AREAS.find((option) => option.value === area)?.label ?? area;
 
+const parseRating = (rating?: string | number | null): number | null => {
+  if (rating === null || rating === undefined || rating === '') {
+    return null;
+  }
+  const parsed = Number(rating);
+  if (!Number.isFinite(parsed) || parsed < 1 || parsed > 5) {
+    return null;
+  }
+  return parsed;
+};
+
+const getAverageRating = (feedbacks: MentorFeedbackItem[]): number | null => {
+  const validRatings = feedbacks
+    .map((item) => parseRating(item.rating))
+    .filter((value): value is number => value !== null);
+
+  if (validRatings.length === 0) {
+    return null;
+  }
+
+  return (
+    validRatings.reduce((sum, value) => sum + value, 0) / validRatings.length
+  );
+};
+
+const formatReviewCount = (count: number): string =>
+  `${count} ${count === 1 ? 'review' : 'reviews'}`;
+
+const formatFeedbackMeta = (feedback: MentorFeedbackItem): string => {
+  const dateLabel =
+    feedback.date ||
+    (feedback.year !== null && feedback.year !== undefined
+      ? String(feedback.year)
+      : '');
+  return [dateLabel, feedback.type].filter(Boolean).join(' · ');
+};
+
 const panelSx = {
   p: 3,
   minHeight: 200,
@@ -89,6 +126,9 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
     ...(hasLongTerm ? [LONG_TERM_LABEL] : []),
     ...(adHoc.length > 0 ? [AD_HOC_LABEL] : []),
   ];
+  const feedbacks = mentor.feedbackSection?.feedbacks ?? [];
+  const hasReviews = feedbacks.length > 0;
+  const averageRating = getAverageRating(feedbacks);
 
   return (
     <Box
@@ -143,6 +183,34 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           />
         </Box>
         <Typography variant="h6">{mentor.fullName}</Typography>
+        {averageRating !== null ? (
+          <Box
+            data-testid="mentor-rating-summary"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 0.5,
+              mt: 0.5,
+              mb: 1,
+            }}
+            aria-label={`Average rating ${averageRating.toFixed(1)} out of 5 from ${formatReviewCount(feedbacks.length)}`}
+          >
+            <Rating
+              value={averageRating}
+              precision={0.1}
+              readOnly
+              size="small"
+              sx={{ color: 'primary.main' }}
+            />
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {averageRating.toFixed(1)}
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              ({formatReviewCount(feedbacks.length)})
+            </Typography>
+          </Box>
+        ) : null}
         {mentor.skills?.languages ? (
           <>
             <Typography
@@ -197,9 +265,7 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           {/* question: do we want to display the tab if no info provided? */}
           <Tab label="Presentation" value={0} />
           <Tab label="Skills & Support Areas" value={1} />
-          {mentor.feedbackSection?.feedbacks ? (
-            <Tab label="Reviews" value={2} />
-          ) : null}
+          {hasReviews ? <Tab label="Reviews" value={2} /> : null}
           {mentor.resources && mentor.resources.length > 0 ? (
             <Tab label="Resources" value={3} />
           ) : null}
@@ -306,33 +372,82 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           </Typography>
         </TabPanel>
         <TabPanel value={tab} index={2} sx={panelSx}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-            Reviews
-          </Typography>
-          {mentor.feedbackSection?.feedbacks?.map(
-            (feedback: any, index: number) => (
-              <Box key={index} sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {[...Array(Number(feedback.rating))].map((_, i) => (
-                    <StarIcon
-                      key={i}
-                      sx={{ color: 'primary.main', fontSize: 20 }}
-                    />
-                  ))}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              mb: 2,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+              Reviews
+            </Typography>
+            {averageRating !== null ? (
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                {averageRating.toFixed(1)} / 5 (
+                {formatReviewCount(feedbacks.length)})
+              </Typography>
+            ) : null}
+          </Box>
+          {feedbacks.map((feedback: MentorFeedbackItem, index: number) => {
+            const parsedRating = parseRating(feedback.rating);
+            const starCount =
+              parsedRating !== null ? Math.round(parsedRating) : null;
+            const meta = formatFeedbackMeta(feedback);
+
+            return (
+              <Box
+                key={`${feedback.name}-${feedback.date ?? feedback.year ?? ''}-${index}`}
+                sx={{ mb: 2 }}
+              >
+                {starCount !== null ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.25,
+                      mb: 0.5,
+                    }}
+                    role="img"
+                    aria-label={`Rated ${parsedRating} out of 5 stars`}
+                  >
+                    {[...Array(starCount)].map((_, i) => (
+                      <StarIcon
+                        key={i}
+                        sx={{ color: 'primary.main', fontSize: 20 }}
+                      />
+                    ))}
+                    <Typography
+                      variant="caption"
+                      sx={{ color: 'text.secondary', ml: 0.5, fontWeight: 600 }}
+                    >
+                      {parsedRating}/5
+                    </Typography>
+                  </Box>
+                ) : null}
+                {meta ? (
+                  <Typography
+                    variant="caption"
+                    sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}
+                  >
+                    {meta}
+                  </Typography>
+                ) : null}
+                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                  {feedback.feedback}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                  {feedback.date} - {feedback.type}
-                </Typography>
-                <Typography variant="body2">{feedback.feedback}</Typography>
                 <Typography
                   variant="caption"
-                  sx={{ color: 'text.secondary', mt: 1 }}
+                  sx={{ color: 'text.secondary', display: 'block' }}
                 >
-                  By {feedback.name}
+                  By {feedback.name || 'Anonymous'}
                 </Typography>
               </Box>
-            ),
-          )}
+            );
+          })}
         </TabPanel>
         {/* // this needs a proper example */}
         <TabPanel value={tab} index={3} sx={panelSx}>
