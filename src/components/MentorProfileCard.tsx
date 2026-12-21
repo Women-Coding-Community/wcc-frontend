@@ -1,7 +1,6 @@
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import PublicIcon from '@mui/icons-material/Public';
-import StarIcon from '@mui/icons-material/Star';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import { Box, Icon, Rating, Tab, Tabs, Typography } from '@mui/material';
 import Image from 'next/image';
@@ -413,8 +412,6 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           </Box>
           {feedbacks.map((feedback: MentorFeedbackItem, index: number) => {
             const parsedRating = parseRating(feedback.rating);
-            const starCount =
-              parsedRating !== null ? Math.round(parsedRating) : null;
             const meta = formatFeedbackMeta(feedback);
 
             return (
@@ -422,26 +419,29 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
                 key={`${feedback.name}-${feedback.date ?? feedback.year ?? ''}-${index}`}
                 sx={{ mb: 2 }}
               >
-                {starCount !== null ? (
+                {parsedRating !== null ? (
                   <Box
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 0.25,
+                      gap: 0.5,
                       mb: 0.5,
                     }}
                     role="img"
                     aria-label={`Rated ${parsedRating} out of 5 stars`}
                   >
-                    {Array.from({ length: starCount }, (_, i) => (
-                      <StarIcon
-                        key={i}
-                        sx={{ color: 'primary.main', fontSize: 20 }}
-                      />
-                    ))}
+                    <Rating
+                      value={parsedRating}
+                      precision={0.1}
+                      readOnly
+                      size="small"
+                      aria-hidden="true"
+                      sx={{ color: 'primary.main' }}
+                    />
                     <Typography
                       variant="caption"
-                      sx={{ color: 'text.secondary', ml: 0.5, fontWeight: 600 }}
+                      aria-hidden="true"
+                      sx={{ color: 'text.secondary', fontWeight: 600 }}
                     >
                       {parsedRating}/5
                     </Typography>

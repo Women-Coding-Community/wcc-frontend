@@ -244,7 +244,9 @@ describe('MentorProfileCard', () => {
     const tabpanel = screen.getByRole('tabpanel');
     expect(within(tabpanel).getByText('Great mentor!')).toBeInTheDocument();
     // Check for star icons (5 stars) inside the review panel
-    expect(within(tabpanel).getAllByTestId('StarIcon')).toHaveLength(5);
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 5 out of 5 stars' }),
+    ).toBeInTheDocument();
     expect(within(tabpanel).getByText('5/5')).toBeInTheDocument();
     expect(
       within(tabpanel).getByText('2024-05-01 · mentee'),
@@ -300,7 +302,12 @@ describe('MentorProfileCard', () => {
     expect(within(tabpanel).getByText('2025 · Ad-Hoc')).toBeInTheDocument();
     expect(within(tabpanel).getByText('4/5')).toBeInTheDocument();
     expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
-    expect(within(tabpanel).getAllByTestId('StarIcon')).toHaveLength(9);
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 5 out of 5 stars' }),
+    ).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 4 out of 5 stars' }),
+    ).toBeInTheDocument();
   });
 
   it('handles reviews with missing or invalid ratings and partial metadata safely', () => {
@@ -342,7 +349,9 @@ describe('MentorProfileCard', () => {
     expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
     expect(within(tabpanel).getByText('Ad-Hoc')).toBeInTheDocument();
     expect(within(tabpanel).getByText('By Bob')).toBeInTheDocument();
-    expect(within(tabpanel).queryAllByTestId('StarIcon')).toHaveLength(0);
+    expect(
+      within(tabpanel).queryByRole('img', { name: /Rated .* out of 5 stars/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('counts only rated reviews in the average summary and falls back to Anonymous for whitespace-only names', () => {
