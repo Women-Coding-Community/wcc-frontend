@@ -9,6 +9,7 @@ jest.mock('../../components', () => ({
   Footer: ({ title }: { title: string }) => (
     <footer data-testid="footer">{title}</footer>
   ),
+  GoogleAnalytics: () => null,
 }));
 
 const Page = () => <p>No mentors found</p>;
