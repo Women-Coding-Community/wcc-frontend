@@ -199,3 +199,4 @@ Configure the following environment variables in the Vercel project dashboard:
 - `API_BASE_URL` (Backend API URL, e.g. `https://wcc-backend-prod.fly.dev/api/cms/v1`)
 - `API_KEY` (Backend API key)
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID` (Optional Google Analytics 4 measurement ID, e.g. `G-XXXXXXXXXX` — loaded only in production after visitor consent; disabled in local, test, and preview environments)
+- `NEXT_PUBLIC_GA_FORCE_ENABLE` (Optional, set to `true` in `.env.local` together with `NEXT_PUBLIC_GA_MEASUREMENT_ID` to test the cookie consent banner and GA4 locally; do not set in CI or preview)
