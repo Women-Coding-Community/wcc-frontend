@@ -156,6 +156,14 @@ describe('GoogleAnalytics', () => {
       page_location: `${window.location.origin}/mentorship/mentors`,
       page_title: document.title,
     });
+
+    act(() => {
+      routeChangeHandlers.forEach((handler) =>
+        handler('/mentorship/mentors?keyword=Ada'),
+      );
+    });
+
+    expect(gtagMock).toHaveBeenCalledTimes(2);
   });
 
   it('remembers rejection and never loads GA scripts on current or next visit', () => {

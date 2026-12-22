@@ -1,12 +1,13 @@
 import { useRouter } from 'next/router';
 import Script from 'next/script';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   AnalyticsConsent,
   getGaMeasurementId,
   getStoredConsent,
   isAnalyticsEnabled,
+  sanitizePagePath,
   setStoredConsent,
   trackPageView,
 } from '../utils/analytics';
@@ -19,6 +20,7 @@ export const GoogleAnalytics: React.FC = () => {
   const router = useRouter();
   const [consent, setConsent] = useState<ConsentState>('disabled');
   const [measurementId, setMeasurementId] = useState<string>('');
+  const lastTrackedPathRef = useRef<string>('');
 
   useEffect(() => {
     if (!isAnalyticsEnabled()) {
@@ -37,7 +39,14 @@ export const GoogleAnalytics: React.FC = () => {
       return undefined;
     }
 
+    lastTrackedPathRef.current = sanitizePagePath(window.location.pathname);
+
     const handleRouteChange = (url: string) => {
+      const nextPath = sanitizePagePath(url);
+      if (nextPath === lastTrackedPathRef.current) {
+        return;
+      }
+      lastTrackedPathRef.current = nextPath;
       trackPageView(url, measurementId);
     };
 
