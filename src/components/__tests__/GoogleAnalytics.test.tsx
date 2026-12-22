@@ -122,7 +122,11 @@ describe('GoogleAnalytics', () => {
       'data-src',
       `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`,
     );
-    expect(screen.getByTestId('google-analytics-init')).toBeInTheDocument();
+    const initScript = screen.getByTestId('google-analytics-init');
+    expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain(
+      'page_location: window.location.origin + window.location.pathname',
+    );
 
     act(() => {
       routeChangeHandlers.forEach((handler) =>
@@ -132,6 +136,7 @@ describe('GoogleAnalytics', () => {
 
     expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
       page_path: '/mentorship/mentors',
+      page_location: `${window.location.origin}/mentorship/mentors`,
     });
   });
 
@@ -180,6 +185,10 @@ describe('GoogleAnalytics', () => {
       screen.queryByRole('complementary', { name: /cookie consent/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId('google-analytics-src')).toBeInTheDocument();
-    expect(screen.getByTestId('google-analytics-init')).toBeInTheDocument();
+    const initScript = screen.getByTestId('google-analytics-init');
+    expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain(
+      'page_location: window.location.origin + window.location.pathname',
+    );
   });
 });

@@ -87,7 +87,7 @@ export const GoogleAnalytics: React.FC = () => {
 function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
-gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname });`}
+gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname });`}
       </Script>
     </>
   );

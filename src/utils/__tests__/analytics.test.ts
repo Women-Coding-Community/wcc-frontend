@@ -15,6 +15,8 @@ describe('analytics utilities', () => {
 
   beforeEach(() => {
     process.env = { ...originalEnv };
+    delete process.env.NEXT_PUBLIC_GA_FORCE_ENABLE;
+    delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
     delete window.gtag;
   });
@@ -47,6 +49,7 @@ describe('analytics utilities', () => {
       expect(isLocalHostname('localhost')).toBe(true);
       expect(isLocalHostname('127.0.0.1')).toBe(true);
       expect(isLocalHostname('::1')).toBe(true);
+      expect(isLocalHostname('[::1]')).toBe(true);
       expect(isLocalHostname('0.0.0.0')).toBe(true);
       expect(isLocalHostname('dev.local')).toBe(true);
       expect(isLocalHostname('')).toBe(true);
@@ -94,11 +97,13 @@ describe('analytics utilities', () => {
       expect(isAnalyticsEnabled('wcc-dev.vercel.app')).toBe(false);
     });
 
-    it('returns false on localhost even in production mode', () => {
+    it('returns false on localhost, IPv6 loopback, and empty hostname in production mode', () => {
       setNodeEnv('production');
       process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-3V6VPT445S';
       process.env.NEXT_PUBLIC_VERCEL_ENV = 'production';
       expect(isAnalyticsEnabled('localhost')).toBe(false);
+      expect(isAnalyticsEnabled('[::1]')).toBe(false);
+      expect(isAnalyticsEnabled('')).toBe(false);
     });
 
     it('returns true in production with valid ID and production hostname', () => {
@@ -120,6 +125,13 @@ describe('analytics utilities', () => {
       process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-3V6VPT445S';
       process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
       expect(isAnalyticsEnabled('localhost')).toBe(true);
+    });
+
+    it('stays disabled in test environment even when NEXT_PUBLIC_GA_FORCE_ENABLE is true', () => {
+      setNodeEnv('test');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-3V6VPT445S';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('www.womencodingcommunity.com')).toBe(false);
     });
 
     it('stays disabled when NEXT_PUBLIC_GA_FORCE_ENABLE is true but ID is missing', () => {
@@ -182,7 +194,7 @@ describe('analytics utilities', () => {
       expect(sanitizePagePath('?foo=bar')).toBe('/');
     });
 
-    it('sends page_path via window.gtag when available', () => {
+    it('sends sanitized page_path and page_location via window.gtag when available', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
 
@@ -191,6 +203,7 @@ describe('analytics utilities', () => {
       expect(gtagMock).toHaveBeenCalledTimes(1);
       expect(gtagMock).toHaveBeenCalledWith('config', 'G-3V6VPT445S', {
         page_path: '/events',
+        page_location: `${window.location.origin}/events`,
       });
     });
 
