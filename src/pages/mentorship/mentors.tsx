@@ -45,6 +45,46 @@ import theme from 'theme';
 const filterYearExperienceOptions = FILTER_EXPERIENCE_OPTIONS;
 const filterMentorshipTypeOptions = FILTER_MENTORSHIP_TYPES_OPTIONS;
 
+const MENTOR_FILTER_KEYS = [
+  'keyword',
+  'mentorshipTypes',
+  'yearsExperience',
+  'areas',
+  'language',
+  'focus',
+] as const;
+
+const buildMentorSearchParams = (
+  query: Record<string, string | string[] | undefined>,
+): URLSearchParams => {
+  const params = new URLSearchParams();
+  MENTOR_FILTER_KEYS.forEach((key) => {
+    const value = query[key];
+    if (value) {
+      params.append(key, Array.isArray(value) ? value[0] : value);
+    }
+  });
+  return params;
+};
+
+const parseMentorsResponse = (
+  result: any,
+): { mentors: Mentor[]; filterSection: FilterSection | null } => {
+  if (Array.isArray(result?.mentors)) {
+    return {
+      mentors: result.mentors,
+      filterSection: result.filterSection || null,
+    };
+  }
+  if (Array.isArray(result?.data?.mentors)) {
+    return {
+      mentors: result.data.mentors,
+      filterSection: result.data.filterSection || null,
+    };
+  }
+  return { mentors: [], filterSection: null };
+};
+
 const MentorsPage = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -105,50 +145,17 @@ const MentorsPage = () => {
     const call = async () => {
       setLoading(true);
       try {
-        // Build query string from all filter params in a loop
-        const params = new URLSearchParams();
-        const filterKeys = [
-          'keyword',
-          'mentorshipTypes',
-          'yearsExperience',
-          'areas',
-          'language',
-          'focus',
-        ];
-        filterKeys.forEach((key) => {
-          const value = query[key];
-          if (value) {
-            params.append(key, Array.isArray(value) ? value[0] : value);
-          }
-        });
-
-        const url = params.toString()
-          ? `/api/mentors?${params.toString()}`
-          : '/api/mentors';
+        const params = buildMentorSearchParams(query);
+        const queryString = params.toString();
+        const url = queryString ? `/api/mentors?${queryString}` : '/api/mentors';
         const res = await fetch(url);
         const result = await res.json();
         if (cancelled) return;
 
-        let loadedMentors: Mentor[] = [];
-        if (
-          result &&
-          (Array.isArray(result.mentors) ||
-            (result.filterSection && Array.isArray(result.mentors)))
-        ) {
-          // If response is flat (mock), or wrapped (API)
-          if (Array.isArray(result.mentors)) {
-            loadedMentors = result.mentors;
-            setMentorsState(result.mentors);
-            setFilterSection(result.filterSection || null);
-          } else if (result.data && Array.isArray(result.data.mentors)) {
-            loadedMentors = result.data.mentors;
-            setMentorsState(result.data.mentors);
-            setFilterSection(result.data.filterSection || null);
-          }
-        } else {
-          setMentorsState([]);
-          setFilterSection(null);
-        }
+        const { mentors: loadedMentors, filterSection: loadedFilterSection } =
+          parseMentorsResponse(result);
+        setMentorsState(loadedMentors);
+        setFilterSection(loadedFilterSection);
 
         if (shouldTrackSearch) {
           trackEvent('search', {
@@ -216,7 +223,7 @@ const MentorsPage = () => {
     language?: string;
     focus?: string;
   }) => {
-    const current = { ...(router.query || {}) } as Record<string, any>;
+    const current = { ...router.query } as Record<string, any>;
     const next = {
       ...current,
       ...opts,
