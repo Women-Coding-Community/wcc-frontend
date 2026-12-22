@@ -13,7 +13,13 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
-import { useForm, FormProvider, type Resolver } from 'react-hook-form';
+import {
+  useForm,
+  FormProvider,
+  type FieldErrors,
+  type FieldPath,
+  type Resolver,
+} from 'react-hook-form';
 
 import { BreadCrumbsDynamic } from '@components';
 import { trackEvent } from '@utils/analytics';
@@ -27,6 +33,29 @@ import {
   MentorRegistrationData,
   mentorRegistrationDefaultValues,
 } from 'schemas/mentorSchema';
+
+const MENTOR_STEP_FIELDS: Record<number, FieldPath<MentorRegistrationData>[]> =
+  {
+    1: [
+      'fullName',
+      'email',
+      'slackDisplayName',
+      'country',
+      'city',
+      'position',
+      'companyName',
+      'calendlyLink',
+      'menteeExpectations',
+      'openToNonWomen',
+      'isLongTermMentor',
+      'maxMentees',
+      'adHocAvailability',
+    ],
+    2: ['languages', 'yearsExperience', 'bio', 'mentorshipFocus', 'imageUrl'],
+    3: ['technicalAreas'],
+    4: ['codeLanguages', 'mentorshipFocusAreas'],
+    5: ['linkedin', 'identity', 'pronouns', 'socialHighlight', 'termsAgreed'],
+  };
 
 const validateStep1 = async (formMethods: any) => {
   const isStandardValid = await formMethods.trigger([
@@ -162,7 +191,10 @@ const MentorRegistrationPage = () => {
     }
 
     if (!isStepValid) {
-      const errorFields = Object.keys(formMethods.formState.errors).join(',');
+      const stepFields = MENTOR_STEP_FIELDS[activeStep] ?? [];
+      const errorFields = stepFields
+        .filter((field) => Boolean(formMethods.getFieldState(field).error))
+        .join(',');
       trackEvent('registration_validation_error', {
         form_type: 'mentor',
         step_number: activeStep,
@@ -232,8 +264,8 @@ const MentorRegistrationPage = () => {
     }
   };
 
-  const onInvalid = () => {
-    const errorFields = Object.keys(formMethods.formState.errors).join(',');
+  const onInvalid = (errors: FieldErrors<MentorRegistrationData>) => {
+    const errorFields = Object.keys(errors).join(',');
     trackEvent('registration_validation_error', {
       form_type: 'mentor',
       step_number: activeStep,

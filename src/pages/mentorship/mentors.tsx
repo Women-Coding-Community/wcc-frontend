@@ -98,6 +98,10 @@ const MentorsPage = () => {
   useEffect(() => {
     if (!router.isReady) return;
 
+    let cancelled = false;
+    const shouldTrackSearch = hasUserFilteredRef.current;
+    hasUserFilteredRef.current = false;
+
     const call = async () => {
       setLoading(true);
       try {
@@ -123,6 +127,8 @@ const MentorsPage = () => {
           : '/api/mentors';
         const res = await fetch(url);
         const result = await res.json();
+        if (cancelled) return;
+
         let loadedMentors: Mentor[] = [];
         if (
           result &&
@@ -144,8 +150,7 @@ const MentorsPage = () => {
           setFilterSection(null);
         }
 
-        if (hasUserFilteredRef.current) {
-          hasUserFilteredRef.current = false;
+        if (shouldTrackSearch) {
           trackEvent('search', {
             search_term: params.get('keyword')?.trim() || undefined,
             mentorship_type: params.get('mentorshipTypes') || undefined,
@@ -186,14 +191,21 @@ const MentorsPage = () => {
           );
         }
       } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to fetch mentors with params', err);
+        if (!cancelled) {
+          // eslint-disable-next-line no-console
+          console.error('Failed to fetch mentors with params', err);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     call();
+    return () => {
+      cancelled = true;
+    };
   }, [router.isReady, query]);
 
   const applyFilters = (opts?: {
@@ -204,8 +216,9 @@ const MentorsPage = () => {
     language?: string;
     focus?: string;
   }) => {
+    const current = { ...(router.query || {}) } as Record<string, any>;
     const next = {
-      ...(router.query || {}),
+      ...current,
       ...opts,
     } as Record<string, any>;
 
@@ -215,6 +228,19 @@ const MentorsPage = () => {
         delete next[k];
       }
     });
+
+    const currentKeys = Object.keys(current).filter(
+      (k) =>
+        current[k] !== undefined && current[k] !== null && current[k] !== '',
+    );
+    const nextKeys = Object.keys(next);
+    const hasChanged =
+      currentKeys.length !== nextKeys.length ||
+      nextKeys.some((k) => String(current[k] ?? '') !== String(next[k]));
+
+    if (!hasChanged) {
+      return;
+    }
 
     hasUserFilteredRef.current = true;
     router.replace({ pathname: router.pathname, query: next }, undefined, {

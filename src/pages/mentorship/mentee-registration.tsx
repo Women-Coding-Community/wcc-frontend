@@ -13,7 +13,13 @@ import {
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React, { useEffect, useRef, useState } from 'react';
-import { FormProvider, UseFormReturn, useForm } from 'react-hook-form';
+import {
+  FieldErrors,
+  FieldPath,
+  FormProvider,
+  UseFormReturn,
+  useForm,
+} from 'react-hook-form';
 
 import { BreadCrumbsDynamic } from '@components';
 import {
@@ -71,8 +77,8 @@ const postMenteeRegistration = async (
   }
 };
 
-const validateStep1 = async (formMethods: UseFormReturn<MenteeFormData>) =>
-  formMethods.trigger([
+const STEP_FIELDS: Record<number, FieldPath<MenteeFormData>[]> = {
+  1: [
     'fullName',
     'email',
     'slackDisplayName',
@@ -82,25 +88,34 @@ const validateStep1 = async (formMethods: UseFormReturn<MenteeFormData>) =>
     'companyName',
     'linkedInProfile',
     'availableHsMonth',
-  ]);
-
-const validateStep2 = async (formMethods: UseFormReturn<MenteeFormData>) =>
-  formMethods.trigger([
+  ],
+  2: [
     'skills.yearsExperience',
     'skills.areas',
     'skills.languages',
     'skills.mentorshipFocus',
     'spokenLanguages',
     'bio',
-  ]);
+  ],
+};
 
 const getStepValidator = (
   step: number,
   formMethods: UseFormReturn<MenteeFormData>,
 ): Promise<boolean> => {
-  if (step === 1) return validateStep1(formMethods);
-  if (step === 2) return validateStep2(formMethods);
-  return Promise.resolve(true);
+  const fields = STEP_FIELDS[step];
+  if (!fields) return Promise.resolve(true);
+  return formMethods.trigger(fields);
+};
+
+const getStepErrorFields = (
+  step: number,
+  formMethods: UseFormReturn<MenteeFormData>,
+): string => {
+  const fields = STEP_FIELDS[step] ?? [];
+  return fields
+    .filter((field) => Boolean(formMethods.getFieldState(field).error))
+    .join(',');
 };
 
 // NOSONAR
@@ -206,7 +221,7 @@ const MenteeRegistrationPage = () => {
   const handleNext = async () => {
     const isValid = await getStepValidator(activeStep, formMethods);
     if (!isValid) {
-      const errorFields = Object.keys(formMethods.formState.errors).join(',');
+      const errorFields = getStepErrorFields(activeStep, formMethods);
       trackEvent('registration_validation_error', {
         form_type: 'mentee',
         step_number: activeStep,
@@ -227,8 +242,8 @@ const MenteeRegistrationPage = () => {
     }
   };
 
-  const onInvalid = () => {
-    const errorFields = Object.keys(formMethods.formState.errors).join(',');
+  const onInvalid = (errors: FieldErrors<MenteeFormData>) => {
+    const errorFields = Object.keys(errors).join(',');
     trackEvent('registration_validation_error', {
       form_type: 'mentee',
       step_number: activeStep,
