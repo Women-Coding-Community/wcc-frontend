@@ -124,9 +124,20 @@ describe('GoogleAnalytics', () => {
     );
     const initScript = screen.getByTestId('google-analytics-init');
     expect(initScript).toBeInTheDocument();
+    expect(
+      initScript.compareDocumentPosition(scriptSrc) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
     expect(initScript.textContent).toContain(
-      'page_location: window.location.origin + window.location.pathname',
+      "gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })",
     );
+    expect(initScript.textContent).toContain(
+      "gtag('consent', 'update', { analytics_storage: 'granted' })",
+    );
+    expect(initScript.textContent).toContain(
+      `gtag('config', "${MEASUREMENT_ID}", { send_page_view: false, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname })`,
+    );
+    expect(initScript.textContent).toContain("gtag('event', 'page_view'");
 
     act(() => {
       routeChangeHandlers.forEach((handler) =>
@@ -134,9 +145,16 @@ describe('GoogleAnalytics', () => {
       );
     });
 
-    expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
+    expect(gtagMock).toHaveBeenNthCalledWith(1, 'set', {
       page_path: '/mentorship/mentors',
       page_location: `${window.location.origin}/mentorship/mentors`,
+      page_title: document.title,
+    });
+    expect(gtagMock).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
+      send_to: MEASUREMENT_ID,
+      page_path: '/mentorship/mentors',
+      page_location: `${window.location.origin}/mentorship/mentors`,
+      page_title: document.title,
     });
   });
 
