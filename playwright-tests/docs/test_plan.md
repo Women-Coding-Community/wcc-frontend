@@ -45,3 +45,12 @@ This is an overview of the playwright tests planned for this repository.
 | [MENT-005: Visual Test: FAQ Page](./test_details_mentorship.md#ment-005)                   | ✅     |
 
 **See:** [test_details_mentorship.md](./test_details_mentorship.md) for full test descriptions
+
+## Mentor Registration
+
+| Test Case                                                                                                      | Status |
+| -------------------------------------------------------------------------------------------------------------- | ------ |
+| [MREG-001: Step 3 requires at least one technical area](./test_details_mentor_registration.md#mreg-001)        | ✅     |
+| [MREG-002: Step 4 requires at least one mentorship focus area](./test_details_mentor_registration.md#mreg-002) | ✅     |
+
+**See:** [test_details_mentor_registration.md](./test_details_mentor_registration.md) for full test descriptions
