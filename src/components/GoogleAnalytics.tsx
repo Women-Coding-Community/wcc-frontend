@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import {
   AnalyticsConsent,
+  flushPendingAnalytics,
+  GA_READY_EVENT,
   getGaMeasurementId,
   getStoredConsent,
   isAnalyticsEnabled,
@@ -41,6 +43,13 @@ export const GoogleAnalytics: React.FC = () => {
 
     lastTrackedPathRef.current = sanitizePagePath(window.location.pathname);
 
+    const handleGaReady = () => {
+      flushPendingAnalytics();
+    };
+
+    window.addEventListener(GA_READY_EVENT, handleGaReady);
+    flushPendingAnalytics();
+
     const handleRouteChange = (url: string) => {
       const nextPath = sanitizePagePath(url);
       if (nextPath === lastTrackedPathRef.current) {
@@ -52,6 +61,7 @@ export const GoogleAnalytics: React.FC = () => {
 
     router.events.on('routeChangeComplete', handleRouteChange);
     return () => {
+      window.removeEventListener(GA_READY_EVENT, handleGaReady);
       router.events.off('routeChangeComplete', handleRouteChange);
     };
   }, [consent, measurementId, router.events]);
@@ -92,7 +102,8 @@ gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', 
 gtag('consent', 'update', { analytics_storage: 'granted' });
 gtag('js', new Date());
 gtag('config', ${serializedMeasurementId}, { send_page_view: false, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname });
-gtag('event', 'page_view', { send_to: ${serializedMeasurementId}, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname, page_title: document.title });`}
+gtag('event', 'page_view', { send_to: ${serializedMeasurementId}, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname, page_title: document.title });
+window.dispatchEvent(new Event(${JSON.stringify(GA_READY_EVENT)}));`}
       </Script>
       <Script
         id="google-analytics-src"

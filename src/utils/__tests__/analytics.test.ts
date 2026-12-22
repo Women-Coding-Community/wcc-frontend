@@ -1,5 +1,7 @@
 import {
+  clearPendingAnalytics,
   CONSENT_STORAGE_KEY,
+  flushPendingAnalytics,
   getGaMeasurementId,
   getStoredConsent,
   isAnalyticsEnabled,
@@ -19,6 +21,7 @@ describe('analytics utilities', () => {
     delete process.env.NEXT_PUBLIC_GA_FORCE_ENABLE;
     delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
+    clearPendingAnalytics();
     delete window.gtag;
     document.title = '';
   });
@@ -262,6 +265,56 @@ describe('analytics utilities', () => {
       window.gtag = gtagMock;
       trackEvent('   ', { cta_name: 'join_slack' }, 'G-3V6VPT445S');
       trackEvent('cta_click', { cta_name: 'join_slack' }, '');
+      expect(gtagMock).not.toHaveBeenCalled();
+    });
+
+    it('queues early events when consent is already granted and flushes them once gtag is ready', () => {
+      Object.defineProperty(process.env, 'NODE_ENV', {
+        value: 'development',
+        configurable: true,
+        writable: true,
+      });
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-3V6VPT445S';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      setStoredConsent('granted');
+
+      trackEvent(
+        'page_not_found',
+        { missing_path: '/missing' },
+        'G-3V6VPT445S',
+      );
+      flushPendingAnalytics();
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      flushPendingAnalytics();
+
+      expect(gtagMock).toHaveBeenCalledTimes(1);
+      expect(gtagMock).toHaveBeenCalledWith('event', 'page_not_found', {
+        send_to: 'G-3V6VPT445S',
+        missing_path: '/missing',
+      });
+    });
+
+    it('does not queue early events when consent has not been granted', () => {
+      Object.defineProperty(process.env, 'NODE_ENV', {
+        value: 'development',
+        configurable: true,
+        writable: true,
+      });
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-3V6VPT445S';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+
+      trackEvent(
+        'page_not_found',
+        { missing_path: '/missing' },
+        'G-3V6VPT445S',
+      );
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      flushPendingAnalytics();
+
       expect(gtagMock).not.toHaveBeenCalled();
     });
   });
