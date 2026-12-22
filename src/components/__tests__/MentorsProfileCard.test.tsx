@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
 
 import { Mentor } from '@utils/types';
@@ -241,9 +241,176 @@ describe('MentorProfileCard', () => {
 
     // Switch to Reviews tab
     fireEvent.click(screen.getByText('Reviews'));
-    expect(screen.getByText('Great mentor!')).toBeInTheDocument();
-    // Check for star icons (5 stars)
-    expect(screen.getAllByTestId('StarIcon').length).toBe(5);
+    const tabpanel = screen.getByRole('tabpanel');
+    expect(within(tabpanel).getByText('Great mentor!')).toBeInTheDocument();
+    // Check for star icons (5 stars) inside the review panel
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 5 out of 5 stars' }),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('5/5')).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByText('2024-05-01 · mentee'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Alice')).toBeInTheDocument();
+  });
+
+  it('displays mentor average rating summary and individual review ratings', () => {
+    renderCard({
+      ...mockMentor,
+      feedbackSection: {
+        title: 'Reviews',
+        feedbacks: [
+          {
+            rating: '5',
+            date: '2026-05-01',
+            feedback: 'Clear and actionable guidance!',
+            name: 'Alice',
+            type: 'Long-Term',
+          },
+          {
+            rating: '4',
+            year: 2025,
+            feedback: 'Very supportive session.',
+            name: 'Anonymous',
+            type: 'Ad-Hoc',
+          },
+        ],
+      },
+    });
+
+    const summary = screen.getByTestId('mentor-rating-summary');
+    expect(summary).toHaveTextContent('4.5');
+    expect(summary).toHaveTextContent('(2 reviews)');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
+    const tabpanel = screen.getByRole('tabpanel');
+    expect(
+      within(tabpanel).getByText('4.5 / 5 (2 reviews)'),
+    ).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByText('Clear and actionable guidance!'),
+    ).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByText('2026-05-01 · Long-Term'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('5/5')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Alice')).toBeInTheDocument();
+
+    expect(
+      within(tabpanel).getByText('Very supportive session.'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('2025 · Ad-Hoc')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('4/5')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 5 out of 5 stars' }),
+    ).toBeInTheDocument();
+    expect(
+      within(tabpanel).getByRole('img', { name: 'Rated 4 out of 5 stars' }),
+    ).toBeInTheDocument();
+  });
+
+  it('handles reviews with missing or invalid ratings and partial metadata safely', () => {
+    renderCard({
+      ...mockMentor,
+      feedbackSection: {
+        title: 'Reviews',
+        feedbacks: [
+          {
+            rating: null,
+            date: null,
+            year: 2025,
+            feedback: 'Helpful advice without a score.',
+            name: '',
+            type: null,
+          },
+          {
+            rating: 'invalid',
+            date: null,
+            year: null,
+            feedback: 'Another comment.',
+            name: 'Bob',
+            type: 'Ad-Hoc',
+          },
+        ],
+      },
+    });
+
+    expect(
+      screen.queryByTestId('mentor-rating-summary'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
+    const tabpanel = screen.getByRole('tabpanel');
+    expect(
+      within(tabpanel).getByText('Helpful advice without a score.'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('2025')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('Ad-Hoc')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Bob')).toBeInTheDocument();
+    expect(
+      within(tabpanel).queryByRole('img', { name: /Rated .* out of 5 stars/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('counts only rated reviews in the average summary and falls back to Anonymous for whitespace-only names', () => {
+    renderCard({
+      ...mockMentor,
+      feedbackSection: {
+        title: 'Reviews',
+        feedbacks: [
+          {
+            rating: '5',
+            date: '2026-05-01',
+            feedback: 'First paragraph.\n\nSecond paragraph.',
+            name: '   ',
+            type: 'Long-Term',
+          },
+          {
+            rating: null,
+            year: 2026,
+            feedback: 'Unrated thank-you note.',
+            name: 'Clara',
+            type: 'Ad-Hoc',
+          },
+        ],
+      },
+    });
+
+    const summary = screen.getByTestId('mentor-rating-summary');
+    expect(summary).toHaveAttribute('role', 'img');
+    expect(summary).toHaveAttribute(
+      'aria-label',
+      'Average rating 5.0 out of 5 from 1 review',
+    );
+    expect(summary).toHaveTextContent('5.0');
+    expect(summary).toHaveTextContent('(1 review)');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Reviews' }));
+    const tabpanel = screen.getByRole('tabpanel');
+    expect(
+      within(tabpanel).getByText('5.0 / 5 (1 review)'),
+    ).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Anonymous')).toBeInTheDocument();
+    expect(within(tabpanel).getByText('By Clara')).toBeInTheDocument();
+  });
+
+  it('hides the Reviews tab and rating summary when feedbacks list is empty', () => {
+    renderCard({
+      ...mockMentor,
+      feedbackSection: {
+        title: 'Reviews',
+        feedbacks: [],
+      },
+    });
+
+    expect(
+      screen.queryByRole('tab', { name: 'Reviews' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mentor-rating-summary'),
+    ).not.toBeInTheDocument();
   });
 
   it('shows long-term capacity without ad-hoc details for long-term-only mentors', () => {
