@@ -19,6 +19,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
 import { BreadCrumbsDynamic, MentorProfileCard, Title } from '@components';
+import { trackEvent } from '@utils/analytics';
 import {
   ALL_MENTORSHIP_TYPES,
   FILTER_EXPERIENCE_OPTIONS,
@@ -67,6 +68,7 @@ const MentorsPage = () => {
   // Ensures the open-cycle type default is applied only once, so an explicit
   // "All" selection is never overridden.
   const didApplyCycleDefaultRef = useRef(false);
+  const hasUserFilteredRef = useRef(false);
 
   // Initialize filter state from URL query params
   useEffect(() => {
@@ -121,6 +123,7 @@ const MentorsPage = () => {
           : '/api/mentors';
         const res = await fetch(url);
         const result = await res.json();
+        let loadedMentors: Mentor[] = [];
         if (
           result &&
           (Array.isArray(result.mentors) ||
@@ -128,15 +131,30 @@ const MentorsPage = () => {
         ) {
           // If response is flat (mock), or wrapped (API)
           if (Array.isArray(result.mentors)) {
+            loadedMentors = result.mentors;
             setMentorsState(result.mentors);
             setFilterSection(result.filterSection || null);
           } else if (result.data && Array.isArray(result.data.mentors)) {
+            loadedMentors = result.data.mentors;
             setMentorsState(result.data.mentors);
             setFilterSection(result.data.filterSection || null);
           }
         } else {
           setMentorsState([]);
           setFilterSection(null);
+        }
+
+        if (hasUserFilteredRef.current) {
+          hasUserFilteredRef.current = false;
+          trackEvent('search', {
+            search_term: params.get('keyword')?.trim() || undefined,
+            mentorship_type: params.get('mentorshipTypes') || undefined,
+            years_experience: params.get('yearsExperience') || undefined,
+            technical_area: params.get('areas') || undefined,
+            programming_language: params.get('language') || undefined,
+            mentorship_focus: params.get('focus') || undefined,
+            results_count: loadedMentors.length,
+          });
         }
 
         // On first load, scope the default view to the currently open cycle's
@@ -198,6 +216,7 @@ const MentorsPage = () => {
       }
     });
 
+    hasUserFilteredRef.current = true;
     router.replace({ pathname: router.pathname, query: next }, undefined, {
       shallow: true,
     });

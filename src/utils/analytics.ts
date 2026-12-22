@@ -1,6 +1,10 @@
 export const CONSENT_STORAGE_KEY = 'wcc_analytics_consent';
 
 export type AnalyticsConsent = 'granted' | 'denied';
+export type AnalyticsEventParams = Record<
+  string,
+  string | number | boolean | undefined
+>;
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
 const LOCAL_HOSTNAMES = new Set([
@@ -127,5 +131,33 @@ export function trackPageView(
     page_path: sanitizedPath,
     page_location: sanitizedLocation,
     page_title: document.title,
+  });
+}
+
+export function trackEvent(
+  eventName: string,
+  params: AnalyticsEventParams = {},
+  measurementId: string = getGaMeasurementId(),
+): void {
+  const normalizedEventName = eventName.trim();
+  if (
+    typeof window === 'undefined' ||
+    typeof window.gtag !== 'function' ||
+    !normalizedEventName ||
+    !isValidMeasurementId(measurementId)
+  ) {
+    return;
+  }
+
+  const sanitizedParams: Record<string, string | number | boolean> = {};
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      sanitizedParams[key] = value;
+    }
+  });
+
+  window.gtag('event', normalizedEventName, {
+    send_to: measurementId,
+    ...sanitizedParams,
   });
 }

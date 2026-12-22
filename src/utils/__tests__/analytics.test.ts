@@ -7,6 +7,7 @@ import {
   isValidMeasurementId,
   sanitizePagePath,
   setStoredConsent,
+  trackEvent,
   trackPageView,
 } from '../analytics';
 
@@ -222,6 +223,45 @@ describe('analytics utilities', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
       trackPageView('/events', '');
+      expect(gtagMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('trackEvent', () => {
+    it('sends custom events with sanitized parameters and preserves falsy values like 0 and false', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      trackEvent(
+        'search',
+        {
+          search_term: 'react',
+          results_count: 0,
+          is_filtered: false,
+          empty_str: '',
+          missing: undefined,
+        },
+        'G-3V6VPT445S',
+      );
+
+      expect(gtagMock).toHaveBeenCalledTimes(1);
+      expect(gtagMock).toHaveBeenCalledWith('event', 'search', {
+        send_to: 'G-3V6VPT445S',
+        search_term: 'react',
+        results_count: 0,
+        is_filtered: false,
+      });
+    });
+
+    it('no-ops safely when gtag is unavailable, event name is blank, or ID is invalid', () => {
+      expect(() =>
+        trackEvent('cta_click', { cta_name: 'join_slack' }, 'G-3V6VPT445S'),
+      ).not.toThrow();
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      trackEvent('   ', { cta_name: 'join_slack' }, 'G-3V6VPT445S');
+      trackEvent('cta_click', { cta_name: 'join_slack' }, '');
       expect(gtagMock).not.toHaveBeenCalled();
     });
   });
