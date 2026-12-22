@@ -2,6 +2,7 @@ import { Box, Typography, useMediaQuery } from '@mui/material';
 import React from 'react';
 
 import { LinkButton } from '@components';
+import { trackEvent } from '@utils/analytics';
 import { LandingPageResponse } from '@utils/types';
 
 import theme from '../theme';
@@ -72,7 +73,17 @@ export const MentorBanner: React.FC<BannerProps> = ({
         {description}
       </Typography>
 
-      <LinkButton href={linkUri} aria-label={linkLabel} reversed>
+      <LinkButton
+        href={linkUri}
+        aria-label={linkLabel}
+        reversed
+        onClick={() =>
+          trackEvent('cta_click', {
+            cta_name: 'find_mentor',
+            location: 'banner',
+          })
+        }
+      >
         {linkLabel}
       </LinkButton>
     </Box>

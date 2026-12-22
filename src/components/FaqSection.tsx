@@ -10,14 +10,22 @@ import React, { useState, SyntheticEvent } from 'react';
 
 import theme from 'theme';
 
+import { trackEvent } from '../utils/analytics';
 import { FaqSectionProps } from '../utils/types';
 
 export const FaqSection: React.FC<FaqSectionProps> = ({ title, items }) => {
   const [expanded, setExpanded] = useState<string | false>(false);
 
   const handleChange =
-    (accordionId: string) => (event: SyntheticEvent, isExpanded: boolean) => {
+    (accordionId: string, question: string) =>
+    (_event: SyntheticEvent, isExpanded: boolean) => {
       setExpanded(isExpanded ? accordionId : false);
+      if (isExpanded) {
+        trackEvent('faq_expand', {
+          faq_section: title,
+          faq_question: question,
+        });
+      }
     };
 
   return (
@@ -41,7 +49,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ title, items }) => {
           <Accordion
             key={accordionId}
             expanded={expanded === accordionId}
-            onChange={handleChange(accordionId)}
+            onChange={handleChange(accordionId, item.question)}
             sx={{
               borderTop: '1px solid',
               borderColor: '#92908F',
