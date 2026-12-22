@@ -25,7 +25,7 @@ const Step4ProgrammingSkills = () => {
   return (
     <StepSection
       title="Technologies & Languages — mentorship goals"
-      description="Select the technologies and languages you can help your mentee with and indicate your proficiency. None are mandatory."
+      description="Select the technologies and languages you can help your mentee with and indicate your proficiency. Languages are optional, but please choose at least one mentoring goal below."
     >
       <Box sx={{ maxWidth: '100%' }}>
         <LanguagesWithProficiency
@@ -43,7 +43,7 @@ const Step4ProgrammingSkills = () => {
           Which mentoring goals are you comfortable supporting?
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Select all that apply. None are mandatory.
+          Select all that apply. At least one is required.
         </Typography>
 
         <Controller

@@ -178,7 +178,11 @@ const MentorRegistrationPage = () => {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to submit application');
+        throw new Error(
+          errorData.message ||
+            errorData.error ||
+            'Failed to submit application',
+        );
       }
 
       setSubmissionStatus('success');
