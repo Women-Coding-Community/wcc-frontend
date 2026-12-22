@@ -124,6 +124,8 @@ describe('GoogleAnalytics', () => {
     );
     const initScript = screen.getByTestId('google-analytics-init');
     expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain('send_page_view: false');
+    expect(initScript.textContent).toContain("gtag('event', 'page_view'");
     expect(initScript.textContent).toContain(
       'page_location: window.location.origin + window.location.pathname',
     );
@@ -134,9 +136,11 @@ describe('GoogleAnalytics', () => {
       );
     });
 
-    expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
+    expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+      send_to: MEASUREMENT_ID,
       page_path: '/mentorship/mentors',
       page_location: `${window.location.origin}/mentorship/mentors`,
+      page_title: document.title,
     });
   });
 
