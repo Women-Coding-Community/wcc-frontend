@@ -102,6 +102,38 @@ describe('mentors API handler', () => {
     expect(res.json).toHaveBeenCalledWith(data);
   });
 
+  it('returns mentor feedbackSection and ratings from backend unchanged', async () => {
+    const data = {
+      mentors: [
+        {
+          id: 1,
+          fullName: 'Ada Lovelace',
+          feedbackSection: {
+            title: 'Reviews',
+            feedbacks: [
+              {
+                name: 'Grace',
+                feedback: 'Inspiring mentor!',
+                year: 2026,
+                date: '2026-05-01',
+                rating: '5',
+                type: 'Long-Term',
+              },
+            ],
+          },
+        },
+      ],
+      filterSection: {},
+    };
+    jest.mocked(api.proxyRequest).mockResolvedValue(data);
+    const res = makeRes();
+
+    await handler(makeReq(), res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(data);
+  });
+
   it('rejects non-GET requests without contacting the backend', async () => {
     const res = makeRes();
 

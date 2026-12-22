@@ -43,6 +43,7 @@ describe('mentorRegistrationSchema validation', () => {
     const result = mentorRegistrationSchema.safeParse(data);
     expect(result.success).toBe(true);
   });
+
   it('reproducibility: passes if months are missing or empty in some way that previously triggered Invalid value', () => {
     const data = {
       ...validBaseData,
@@ -86,5 +87,40 @@ describe('mentorRegistrationSchema validation', () => {
 
     const result = mentorRegistrationSchema.safeParse(data);
     expect(result.success).toBe(false);
+  });
+
+  it('fails when technicalAreas is empty', () => {
+    const data = { ...validBaseData, technicalAreas: [] };
+
+    const result = mentorRegistrationSchema.safeParse(data);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const issue = result.error.issues.find(
+        (i) => i.path[0] === 'technicalAreas',
+      );
+      expect(issue?.message).toBe('Please select at least one technical area');
+    }
+  });
+
+  it('fails when mentorshipFocusAreas is empty', () => {
+    const data = { ...validBaseData, mentorshipFocusAreas: [] };
+
+    const result = mentorRegistrationSchema.safeParse(data);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const issue = result.error.issues.find(
+        (i) => i.path[0] === 'mentorshipFocusAreas',
+      );
+      expect(issue?.message).toBe(
+        'Please select at least one mentorship focus area',
+      );
+    }
+  });
+
+  it('passes when codeLanguages is empty, as programming languages stay optional', () => {
+    const data = { ...validBaseData, codeLanguages: [] };
+
+    const result = mentorRegistrationSchema.safeParse(data);
+    expect(result.success).toBe(true);
   });
 });

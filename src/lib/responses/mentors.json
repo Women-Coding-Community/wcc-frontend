@@ -146,7 +146,30 @@
         ]
       },
       "acceptMale": false,
-      "acceptPromotion": false
+      "acceptPromotion": false,
+      "feedbackSection": {
+        "title": "Reviews",
+        "feedbacks": [
+          {
+            "name": "QA Mentee",
+            "feedback": "Clear, structured guidance throughout the cycle. Helped me prepare for senior backend interviews and build confidence in system design.",
+            "memberType": "Mentee",
+            "year": 2026,
+            "date": "2026-05-15",
+            "rating": "5",
+            "type": "Long-Term"
+          },
+          {
+            "name": "Anonymous",
+            "feedback": "Very supportive mentor who shared practical Java and architecture resources and gave honest feedback on my career plan.",
+            "memberType": "Mentee",
+            "year": 2025,
+            "date": "2025",
+            "rating": "4",
+            "type": "Ad-Hoc"
+          }
+        ]
+      }
     },
     {
       "id": 5,
@@ -221,7 +244,21 @@
         ]
       },
       "acceptMale": false,
-      "acceptPromotion": false
+      "acceptPromotion": false,
+      "feedbackSection": {
+        "title": "Reviews",
+        "feedbacks": [
+          {
+            "name": "Alice QA Mentee",
+            "feedback": "Fantastic ad-hoc session! Walked through my portfolio and gave actionable next steps for my job search.",
+            "memberType": "Mentee",
+            "year": 2026,
+            "date": "2026-06-01",
+            "rating": "5",
+            "type": "Ad-Hoc"
+          }
+        ]
+      }
     },
     {
       "id": 6,

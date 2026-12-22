@@ -271,6 +271,21 @@ export type LongTermAvailability = {
   hours: number;
 };
 
+export type MentorFeedbackItem = {
+  name: string;
+  feedback: string;
+  memberType?: string;
+  year?: string | number | null;
+  date?: string | null;
+  rating?: string | number | null;
+  type?: string | null;
+};
+
+export type MentorFeedbackSection = {
+  title?: string;
+  feedbacks: MentorFeedbackItem[];
+};
+
 export type Mentor = {
   id: number;
   fullName: string;
@@ -303,15 +318,7 @@ export type Mentor = {
   };
   acceptMale: boolean;
   acceptPromotion: boolean;
-  feedbackSection?: {
-    feedbacks: {
-      rating: string;
-      date: string;
-      feedback: string;
-      name: string;
-      type: string;
-    }[];
-  };
+  feedbackSection?: MentorFeedbackSection | null;
   resources?: {
     id: string;
     name: string;

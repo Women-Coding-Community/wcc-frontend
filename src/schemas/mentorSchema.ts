@@ -112,8 +112,7 @@ export const skillsSchema = z.object({
         proficiencyLevel: z.string(),
       }),
     )
-    .optional()
-    .default([]),
+    .min(1, 'Please select at least one technical area'),
 });
 export type SkillsData = z.infer<typeof skillsSchema>;
 
@@ -129,8 +128,7 @@ export const programmingSchema = z.object({
     .default([]),
   mentorshipFocusAreas: z
     .array(mentorshipFocusAreaSchema)
-    .optional()
-    .default([]),
+    .min(1, 'Please select at least one mentorship focus area'),
 });
 export type ProgrammingData = z.infer<typeof programmingSchema>;
 
