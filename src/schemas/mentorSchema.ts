@@ -126,10 +126,10 @@ export const programmingSchema = z.object({
     )
     .optional()
     .default([]),
-    mentorshipFocusAreas: z
-      .array(mentorshipFocusAreaSchema)
-      .min(1, 'Please select at least one mentorship focus area'),
-  });
+  mentorshipFocusAreas: z
+    .array(mentorshipFocusAreaSchema)
+    .min(1, 'Please select at least one mentorship focus area'),
+});
 export type ProgrammingData = z.infer<typeof programmingSchema>;
 
 export const reviewSchema = z.object({

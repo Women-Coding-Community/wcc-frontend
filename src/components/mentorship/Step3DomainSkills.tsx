@@ -12,7 +12,7 @@ import StepSection from './StepSection';
 const Step3DomainSkills = () => (
   <StepSection
     title="Please select your proficiency level for each skill or topic."
-        description="Choose the option that best reflects your background. Select a proficiency level for at least one area. Only areas where you select a proficiency level will be included in your profile."
+    description="Choose the option that best reflects your background. Select a proficiency level for at least one area. Only areas where you select a proficiency level will be included in your profile."
   >
     <Box sx={{ maxWidth: '100%' }}>
       <SkillsWithProficiency
