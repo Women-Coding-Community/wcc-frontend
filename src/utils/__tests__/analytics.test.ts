@@ -19,6 +19,7 @@ describe('analytics utilities', () => {
     delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
     delete window.gtag;
+    document.title = '';
   });
 
   afterAll(() => {
@@ -194,15 +195,20 @@ describe('analytics utilities', () => {
       expect(sanitizePagePath('?foo=bar')).toBe('/');
     });
 
-    it('sends sanitized page_view event via window.gtag when available', () => {
+    it('sends sanitized page context and page_view event via window.gtag when available', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
       document.title = 'Events | WCC';
 
       trackPageView('/events?filter=upcoming', 'G-3V6VPT445S');
 
-      expect(gtagMock).toHaveBeenCalledTimes(1);
-      expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+      expect(gtagMock).toHaveBeenCalledTimes(2);
+      expect(gtagMock).toHaveBeenNthCalledWith(1, 'set', {
+        page_path: '/events',
+        page_location: `${window.location.origin}/events`,
+        page_title: 'Events | WCC',
+      });
+      expect(gtagMock).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
         send_to: 'G-3V6VPT445S',
         page_path: '/events',
         page_location: `${window.location.origin}/events`,

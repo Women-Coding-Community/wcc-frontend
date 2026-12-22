@@ -116,10 +116,16 @@ export function trackPageView(
   }
 
   const sanitizedPath = sanitizePagePath(url);
+  const sanitizedLocation = `${window.location.origin}${sanitizedPath}`;
+  window.gtag('set', {
+    page_path: sanitizedPath,
+    page_location: sanitizedLocation,
+    page_title: document.title,
+  });
   window.gtag('event', 'page_view', {
     send_to: measurementId,
     page_path: sanitizedPath,
-    page_location: `${window.location.origin}${sanitizedPath}`,
+    page_location: sanitizedLocation,
     page_title: document.title,
   });
 }
