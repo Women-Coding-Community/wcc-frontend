@@ -22,6 +22,7 @@ import {
   menteeFormSchema,
   MenteeFormData,
 } from '@schemas/menteeSchema';
+import { trackEvent } from '@utils/analytics';
 import MenteeStep1BasicInfo from 'components/mentorship/MenteeStep1BasicInfo';
 import MenteeStep2Skills from 'components/mentorship/MenteeStep2Skills';
 import MenteeStep3Applications from 'components/mentorship/MenteeStep3Applications';
@@ -189,9 +190,31 @@ const MenteeRegistrationPage = () => {
     ]);
   }, [isReady, linkedMentorId, registrationOpen, mentors, formMethods]);
 
+  useEffect(() => {
+    if (cycleLoading) return;
+    if (!registrationOpen) {
+      trackEvent('registration_closed_view', { form_type: 'mentee' });
+      return;
+    }
+    trackEvent('registration_step_view', {
+      form_type: 'mentee',
+      step_number: activeStep,
+      mentorship_type: isAdhoc ? 'AD_HOC' : 'LONG_TERM',
+    });
+  }, [cycleLoading, registrationOpen, activeStep, isAdhoc]);
+
   const handleNext = async () => {
     const isValid = await getStepValidator(activeStep, formMethods);
-    if (isValid && activeStep < TOTAL_STEPS) {
+    if (!isValid) {
+      const errorFields = Object.keys(formMethods.formState.errors).join(',');
+      trackEvent('registration_validation_error', {
+        form_type: 'mentee',
+        step_number: activeStep,
+        error_fields: errorFields || undefined,
+      });
+      return;
+    }
+    if (activeStep < TOTAL_STEPS) {
       setActiveStep((prev) => prev + 1);
       window.scrollTo(0, 0);
     }
@@ -205,6 +228,12 @@ const MenteeRegistrationPage = () => {
   };
 
   const onInvalid = () => {
+    const errorFields = Object.keys(formMethods.formState.errors).join(',');
+    trackEvent('registration_validation_error', {
+      form_type: 'mentee',
+      step_number: activeStep,
+      error_fields: errorFields || undefined,
+    });
     setSubmitError('Please fix the highlighted errors before submission.');
     window.scrollTo(0, 0);
   };
@@ -250,9 +279,17 @@ const MenteeRegistrationPage = () => {
 
     const error = await postMenteeRegistration(payload);
     if (error) {
+      trackEvent('mentee_registration_submit', {
+        mentorship_type: data.mentorshipType,
+        status: 'error',
+      });
       setSubmitError(error);
       return;
     }
+    trackEvent('mentee_registration_submit', {
+      mentorship_type: data.mentorshipType,
+      status: 'success',
+    });
     setSubmitted(true);
     window.scrollTo(0, 0);
   };
