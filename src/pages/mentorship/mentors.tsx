@@ -147,7 +147,9 @@ const MentorsPage = () => {
       try {
         const params = buildMentorSearchParams(query);
         const queryString = params.toString();
-        const url = queryString ? `/api/mentors?${queryString}` : '/api/mentors';
+        const url = queryString
+          ? `/api/mentors?${queryString}`
+          : '/api/mentors';
         const res = await fetch(url);
         const result = await res.json();
         if (cancelled) return;
