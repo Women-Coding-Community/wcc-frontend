@@ -18,7 +18,6 @@ overrides:
   js-yaml@>=4 <5: ^4.3.2
   minimatch@<4: ^3.1.4
   minimatch@>=9 <10: ^9.0.7
-  nanoid: ^3.3.18
   parse5: ^8.1.1
   picomatch@<3: ^2.3.2
   picomatch@>=4 <5: ^4.0.4
