@@ -68,10 +68,10 @@ export const MentorBecomeCard = ({
           textAlign: 'left',
         }}
       >
-        {topics.map((topic: string, index: number) => (
+        {topics.map((topic: string) => (
           <Box
             component="li"
-            key={`become-topic-${index}`}
+            key={topic}
             sx={{ fontSize: { xs: '1rem', md: '1.5rem' } }}
           >
             <Typography variant="h5" sx={{ fontSize: 'inherit' }}>
