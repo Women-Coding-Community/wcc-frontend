@@ -26,7 +26,10 @@ export const basicInfoObj = z.object({
     .string()
     .url('Please enter a valid URL')
     .refine(
-      (url) => url.includes('calendly.com'),
+      (url) => {
+        const hostname = new URL(url).hostname.toLowerCase();
+        return hostname === 'calendly.com' || hostname.endsWith('.calendly.com');
+      },
       'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
     ),
   menteeExpectations: z
