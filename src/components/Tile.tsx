@@ -1,6 +1,8 @@
 import { Card, Icon, Typography } from '@mui/material';
 import Link from 'next/link';
 
+import { trackEvent } from '@utils/analytics';
+
 type TileProps = {
   name: string;
   link: string;
@@ -18,6 +20,12 @@ export const Tile = (props: TileProps) => {
     >
       <Link
         href={props.link}
+        onClick={() =>
+          trackEvent('programme_click', {
+            programme_name: props.name,
+            destination_path: props.link,
+          })
+        }
         style={{
           textDecoration: 'none',
           padding: '15px',

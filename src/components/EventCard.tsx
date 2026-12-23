@@ -10,6 +10,7 @@ import {
 import Image from 'next/image';
 
 import theme from '../theme';
+import { trackEvent } from '../utils/analytics';
 import { formatEventType } from '../utils/helpers';
 import {
   FormattedImage,
@@ -201,7 +202,17 @@ export const EventCard = ({
         </Box>
       </Box>
       <Box sx={{ marginTop: 'auto' }}>
-        <LinkButton href={link.uri} reversed data-testid="event-card-cta">
+        <LinkButton
+          href={link.uri}
+          reversed
+          data-testid="event-card-cta"
+          onClick={() =>
+            trackEvent('event_click', {
+              event_title: title,
+              event_type: type,
+            })
+          }
+        >
           {link.label}{' '}
           <LaunchIcon sx={{ paddingLeft: '5px', fontSize: '16px' }} />
         </LinkButton>

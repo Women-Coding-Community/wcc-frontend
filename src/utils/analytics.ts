@@ -1,8 +1,15 @@
 export const CONSENT_STORAGE_KEY = 'wcc_analytics_consent';
+export const GA_READY_EVENT = 'wcc:ga-ready';
 
 export type AnalyticsConsent = 'granted' | 'denied';
+export type AnalyticsEventParams = Record<
+  string,
+  string | number | boolean | undefined
+>;
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
+const MAX_PENDING_ANALYTICS_CALLS = 50;
+const pendingAnalyticsCalls: Array<() => void> = [];
 const LOCAL_HOSTNAMES = new Set([
   'localhost',
   '127.0.0.1',
@@ -128,4 +135,61 @@ export function trackPageView(
     page_location: sanitizedLocation,
     page_title: document.title,
   });
+}
+
+export function flushPendingAnalytics(): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
+    return;
+  }
+
+  while (pendingAnalyticsCalls.length > 0) {
+    const call = pendingAnalyticsCalls.shift();
+    call?.();
+  }
+}
+
+export function clearPendingAnalytics(): void {
+  pendingAnalyticsCalls.length = 0;
+}
+
+export function trackEvent(
+  eventName: string,
+  params: AnalyticsEventParams = {},
+  measurementId: string = getGaMeasurementId(),
+): void {
+  const normalizedEventName = eventName.trim();
+  if (
+    typeof window === 'undefined' ||
+    !normalizedEventName ||
+    !isValidMeasurementId(measurementId)
+  ) {
+    return;
+  }
+
+  const sanitizedParams: Record<string, string | number | boolean> = {};
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      sanitizedParams[key] = value;
+    }
+  });
+
+  const dispatch = () => {
+    window.gtag?.('event', normalizedEventName, {
+      send_to: measurementId,
+      ...sanitizedParams,
+    });
+  };
+
+  if (typeof window.gtag === 'function') {
+    dispatch();
+    return;
+  }
+
+  if (
+    isAnalyticsEnabled() &&
+    getStoredConsent() === 'granted' &&
+    pendingAnalyticsCalls.length < MAX_PENDING_ANALYTICS_CALLS
+  ) {
+    pendingAnalyticsCalls.push(dispatch);
+  }
 }

@@ -7,6 +7,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 
 import { LinkButton } from '@components';
+import { trackEvent } from '@utils/analytics';
 import { formatMonth } from '@utils/helpers';
 import { getGoogleDriveDirectLink } from '@utils/image-utils';
 import { MENTORSHIP_TYPES, TECHNICAL_AREAS } from '@utils/mentorshipConstants';
@@ -111,13 +112,26 @@ const panelSx = {
 };
 const detailSx = { mb: 1, fontWeight: 600 };
 
+const MENTOR_TAB_NAMES: Record<number, string> = {
+  0: 'presentation',
+  1: 'skills',
+  2: 'reviews',
+  3: 'resources',
+};
+
 export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
   mentor,
   registrationOpen,
 }) => {
   const [tab, setTab] = useState(0);
-  const handleTabChange = (_: React.SyntheticEvent, newValue: number) =>
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setTab(newValue);
+    trackEvent('mentor_profile_interact', {
+      action: 'tab_change',
+      tab_name: MENTOR_TAB_NAMES[newValue] ?? String(newValue),
+      mentor_id: mentor.id,
+    });
+  };
   const isMobile = useIsMobile();
   const mentorImagePath = mentor.images?.[0]?.path;
   const [failedPath, setFailedPath] = useState<string | undefined>();
@@ -250,6 +264,12 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
           reversed
           small
           disabled={!registrationOpen}
+          onClick={() =>
+            trackEvent('mentor_profile_interact', {
+              action: 'apply_click',
+              mentor_id: mentor.id,
+            })
+          }
         >
           Apply for this mentor{' '}
         </LinkButton>
@@ -305,6 +325,13 @@ export const MentorProfileCard: React.FC<MentorProfileCardProps> = ({
                 key={network.type}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent('mentor_profile_interact', {
+                    action: 'social_click',
+                    social_network: network.type,
+                    mentor_id: mentor.id,
+                  })
+                }
               >
                 <Icon
                   baseClassName="material-symbols-outlined"

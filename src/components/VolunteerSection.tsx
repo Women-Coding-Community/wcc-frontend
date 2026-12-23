@@ -3,6 +3,7 @@ import Image from 'next/image';
 import React from 'react';
 
 import { LinkButton } from '@components';
+import { trackEvent } from '@utils/analytics';
 import { LandingPageResponse } from '@utils/types';
 
 import theme from '../theme';
@@ -74,7 +75,18 @@ export const VolunteerSection: React.FC<VolunteerProps> = ({
                 >
                   {description}
                 </Typography>
-                <LinkButton href={linkUri}> {linkTitle}</LinkButton>
+                <LinkButton
+                  href={linkUri}
+                  onClick={() =>
+                    trackEvent('cta_click', {
+                      cta_name: 'volunteer',
+                      location: 'page',
+                    })
+                  }
+                >
+                  {' '}
+                  {linkTitle}
+                </LinkButton>
               </Box>
             </Grid>
             <Grid

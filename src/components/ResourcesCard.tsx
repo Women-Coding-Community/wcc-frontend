@@ -10,6 +10,7 @@ import { useTheme } from '@mui/material/styles';
 import Image from 'next/image';
 import React from 'react';
 
+import { trackEvent } from '@utils/analytics';
 import { FormattedImage, Image as ImageType } from '@utils/types';
 
 interface ResourcesCardProps {
@@ -75,6 +76,11 @@ export const ResourcesCard: React.FC<ResourcesCardProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           href={link}
+          onClick={() =>
+            trackEvent('resource_click', {
+              resource_title: title,
+            })
+          }
           sx={{
             textTransform: 'none',
             borderRadius: 2,
