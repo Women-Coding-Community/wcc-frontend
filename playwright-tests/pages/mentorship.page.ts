@@ -71,7 +71,7 @@ export class MentorshipPage extends BasePage {
     });
     this.description = page.getByRole('heading', {
       level: 5,
-      name: /You should become a mentee if you:/i,
+      name: /You should apply to be a mentee if you:/i,
     });
     this.menteeListItems = page.getByTestId('become-mentee-card').locator('li');
 
