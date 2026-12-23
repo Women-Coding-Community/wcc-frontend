@@ -88,6 +88,7 @@ export class MentorRegistrationPage extends BasePage {
       await this.emailInput.fill('jane@example.com');
       await this.slackNameInput.fill('@jane');
       await this.countrySelect.click();
+      // Option 0 is the "Select a country" placeholder, so pick the first real country.
       await this.options.nth(1).click();
       await this.cityInput.fill('London');
       await this.positionInput.fill('Software Engineer');
