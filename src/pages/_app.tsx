@@ -4,7 +4,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import type { AppProps } from 'next/app';
 import * as React from 'react';
 
-import { Footer, NavBar } from '@components';
+import { Footer, GoogleAnalytics, NavBar } from '@components';
 
 import { useFooter } from '../hooks/useFooter';
 import theme from '../theme';
@@ -24,6 +24,7 @@ export default function App({ Component, pageProps }: AppProps) {
         </Box>
         <Footer {...footer} />
       </Box>
+      <GoogleAnalytics />
     </ThemeProvider>
   );
 }
