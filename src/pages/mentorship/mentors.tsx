@@ -19,6 +19,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
 import { BreadCrumbsDynamic, MentorProfileCard, Title } from '@components';
+import { trackEvent } from '@utils/analytics';
 import {
   ALL_MENTORSHIP_TYPES,
   FILTER_EXPERIENCE_OPTIONS,
@@ -44,6 +45,46 @@ import theme from 'theme';
 const filterYearExperienceOptions = FILTER_EXPERIENCE_OPTIONS;
 const filterMentorshipTypeOptions = FILTER_MENTORSHIP_TYPES_OPTIONS;
 
+const MENTOR_FILTER_KEYS = [
+  'keyword',
+  'mentorshipTypes',
+  'yearsExperience',
+  'areas',
+  'language',
+  'focus',
+] as const;
+
+const buildMentorSearchParams = (
+  query: Record<string, string | string[] | undefined>,
+): URLSearchParams => {
+  const params = new URLSearchParams();
+  MENTOR_FILTER_KEYS.forEach((key) => {
+    const value = query[key];
+    if (value) {
+      params.append(key, Array.isArray(value) ? value[0] : value);
+    }
+  });
+  return params;
+};
+
+const parseMentorsResponse = (
+  result: any,
+): { mentors: Mentor[]; filterSection: FilterSection | null } => {
+  if (Array.isArray(result?.mentors)) {
+    return {
+      mentors: result.mentors,
+      filterSection: result.filterSection || null,
+    };
+  }
+  if (Array.isArray(result?.data?.mentors)) {
+    return {
+      mentors: result.data.mentors,
+      filterSection: result.data.filterSection || null,
+    };
+  }
+  return { mentors: [], filterSection: null };
+};
+
 const MentorsPage = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -67,6 +108,7 @@ const MentorsPage = () => {
   // Ensures the open-cycle type default is applied only once, so an explicit
   // "All" selection is never overridden.
   const didApplyCycleDefaultRef = useRef(false);
+  const hasUserFilteredRef = useRef(false);
 
   // Initialize filter state from URL query params
   useEffect(() => {
@@ -96,47 +138,35 @@ const MentorsPage = () => {
   useEffect(() => {
     if (!router.isReady) return;
 
+    let cancelled = false;
+    const shouldTrackSearch = hasUserFilteredRef.current;
+    hasUserFilteredRef.current = false;
+
     const call = async () => {
       setLoading(true);
       try {
-        // Build query string from all filter params in a loop
-        const params = new URLSearchParams();
-        const filterKeys = [
-          'keyword',
-          'mentorshipTypes',
-          'yearsExperience',
-          'areas',
-          'language',
-          'focus',
-        ];
-        filterKeys.forEach((key) => {
-          const value = query[key];
-          if (value) {
-            params.append(key, Array.isArray(value) ? value[0] : value);
-          }
-        });
-
-        const url = params.toString()
-          ? `/api/mentors?${params.toString()}`
-          : '/api/mentors';
+        const params = buildMentorSearchParams(query);
+        const queryString = params.toString();
+        const url = queryString ? `/api/mentors?${queryString}` : '/api/mentors';
         const res = await fetch(url);
         const result = await res.json();
-        if (
-          result &&
-          (Array.isArray(result.mentors) ||
-            (result.filterSection && Array.isArray(result.mentors)))
-        ) {
-          // If response is flat (mock), or wrapped (API)
-          if (Array.isArray(result.mentors)) {
-            setMentorsState(result.mentors);
-            setFilterSection(result.filterSection || null);
-          } else if (result.data && Array.isArray(result.data.mentors)) {
-            setMentorsState(result.data.mentors);
-            setFilterSection(result.data.filterSection || null);
-          }
-        } else {
-          setMentorsState([]);
-          setFilterSection(null);
+        if (cancelled) return;
+
+        const { mentors: loadedMentors, filterSection: loadedFilterSection } =
+          parseMentorsResponse(result);
+        setMentorsState(loadedMentors);
+        setFilterSection(loadedFilterSection);
+
+        if (shouldTrackSearch) {
+          trackEvent('search', {
+            search_term: params.get('keyword')?.trim() || undefined,
+            mentorship_type: params.get('mentorshipTypes') || undefined,
+            years_experience: params.get('yearsExperience') || undefined,
+            technical_area: params.get('areas') || undefined,
+            programming_language: params.get('language') || undefined,
+            mentorship_focus: params.get('focus') || undefined,
+            results_count: loadedMentors.length,
+          });
         }
 
         // On first load, scope the default view to the currently open cycle's
@@ -168,14 +198,21 @@ const MentorsPage = () => {
           );
         }
       } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to fetch mentors with params', err);
+        if (!cancelled) {
+          // eslint-disable-next-line no-console
+          console.error('Failed to fetch mentors with params', err);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     call();
+    return () => {
+      cancelled = true;
+    };
   }, [router.isReady, query]);
 
   const applyFilters = (opts?: {
@@ -186,8 +223,9 @@ const MentorsPage = () => {
     language?: string;
     focus?: string;
   }) => {
+    const current = { ...router.query } as Record<string, any>;
     const next = {
-      ...(router.query || {}),
+      ...current,
       ...opts,
     } as Record<string, any>;
 
@@ -198,6 +236,20 @@ const MentorsPage = () => {
       }
     });
 
+    const currentKeys = Object.keys(current).filter(
+      (k) =>
+        current[k] !== undefined && current[k] !== null && current[k] !== '',
+    );
+    const nextKeys = Object.keys(next);
+    const hasChanged =
+      currentKeys.length !== nextKeys.length ||
+      nextKeys.some((k) => String(current[k] ?? '') !== String(next[k]));
+
+    if (!hasChanged) {
+      return;
+    }
+
+    hasUserFilteredRef.current = true;
     router.replace({ pathname: router.pathname, query: next }, undefined, {
       shallow: true,
     });

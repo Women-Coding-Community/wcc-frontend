@@ -8,6 +8,7 @@ type LinkButtonProps = {
   outlined?: boolean;
   small?: boolean;
   disabled?: boolean;
+  onClick?: () => void;
   children: React.ReactNode;
   'data-testid'?: string;
 };
@@ -20,6 +21,7 @@ export const LinkButton = ({
   outlined,
   small,
   disabled = false,
+  onClick,
   children,
   'data-testid': dataTestId,
 }: LinkButtonProps) => {
@@ -81,6 +83,7 @@ export const LinkButton = ({
         rel="noopener noreferrer"
         variant={variant}
         data-testid={dataTestId}
+        onClick={onClick}
         sx={sx}
       >
         {children}
@@ -90,7 +93,13 @@ export const LinkButton = ({
 
   return (
     <Link href={href} passHref legacyBehavior>
-      <Button component="a" variant={variant} data-testid={dataTestId} sx={sx}>
+      <Button
+        component="a"
+        variant={variant}
+        data-testid={dataTestId}
+        onClick={onClick}
+        sx={sx}
+      >
         {children}
       </Button>
     </Link>

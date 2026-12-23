@@ -5,6 +5,7 @@ import React from 'react';
 import { GradientBorderDivider, LinkButton } from '@components';
 
 import theme from '../theme';
+import { trackEvent } from '../utils/analytics';
 import { LandingPageResponse } from '../utils/types';
 
 const IMAGE_WIDTH = 647;
@@ -74,6 +75,12 @@ export const Hero: React.FC<HeroProps> = ({ title, subtitle, images }) => {
             <LinkButton
               href="https://join.slack.com/t/womencodingcommunity/shared_invite/zt-2hpjwpx7l-rgceYBIWp6pCiwc0hVsX8A"
               outlined
+              onClick={() =>
+                trackEvent('cta_click', {
+                  cta_name: 'join_slack',
+                  location: 'hero',
+                })
+              }
             >
               Join our Slack
             </LinkButton>

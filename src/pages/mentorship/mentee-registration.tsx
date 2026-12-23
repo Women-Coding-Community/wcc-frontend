@@ -13,7 +13,13 @@ import {
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React, { useEffect, useRef, useState } from 'react';
-import { FormProvider, UseFormReturn, useForm } from 'react-hook-form';
+import {
+  FieldErrors,
+  FieldPath,
+  FormProvider,
+  UseFormReturn,
+  useForm,
+} from 'react-hook-form';
 
 import { BreadCrumbsDynamic } from '@components';
 import {
@@ -22,6 +28,7 @@ import {
   menteeFormSchema,
   MenteeFormData,
 } from '@schemas/menteeSchema';
+import { trackEvent } from '@utils/analytics';
 import MenteeStep1BasicInfo from 'components/mentorship/MenteeStep1BasicInfo';
 import MenteeStep2Skills from 'components/mentorship/MenteeStep2Skills';
 import MenteeStep3Applications from 'components/mentorship/MenteeStep3Applications';
@@ -70,8 +77,8 @@ const postMenteeRegistration = async (
   }
 };
 
-const validateStep1 = async (formMethods: UseFormReturn<MenteeFormData>) =>
-  formMethods.trigger([
+const STEP_FIELDS: Record<number, FieldPath<MenteeFormData>[]> = {
+  1: [
     'fullName',
     'email',
     'slackDisplayName',
@@ -81,25 +88,34 @@ const validateStep1 = async (formMethods: UseFormReturn<MenteeFormData>) =>
     'companyName',
     'linkedInProfile',
     'availableHsMonth',
-  ]);
-
-const validateStep2 = async (formMethods: UseFormReturn<MenteeFormData>) =>
-  formMethods.trigger([
+  ],
+  2: [
     'skills.yearsExperience',
     'skills.areas',
     'skills.languages',
     'skills.mentorshipFocus',
     'spokenLanguages',
     'bio',
-  ]);
+  ],
+};
 
 const getStepValidator = (
   step: number,
   formMethods: UseFormReturn<MenteeFormData>,
 ): Promise<boolean> => {
-  if (step === 1) return validateStep1(formMethods);
-  if (step === 2) return validateStep2(formMethods);
-  return Promise.resolve(true);
+  const fields = STEP_FIELDS[step];
+  if (!fields) return Promise.resolve(true);
+  return formMethods.trigger(fields);
+};
+
+const getStepErrorFields = (
+  step: number,
+  formMethods: UseFormReturn<MenteeFormData>,
+): string => {
+  const fields = STEP_FIELDS[step] ?? [];
+  return fields
+    .filter((field) => Boolean(formMethods.getFieldState(field).error))
+    .join(',');
 };
 
 // NOSONAR
@@ -189,9 +205,31 @@ const MenteeRegistrationPage = () => {
     ]);
   }, [isReady, linkedMentorId, registrationOpen, mentors, formMethods]);
 
+  useEffect(() => {
+    if (cycleLoading) return;
+    if (!registrationOpen) {
+      trackEvent('registration_closed_view', { form_type: 'mentee' });
+      return;
+    }
+    trackEvent('registration_step_view', {
+      form_type: 'mentee',
+      step_number: activeStep,
+      mentorship_type: isAdhoc ? 'AD_HOC' : 'LONG_TERM',
+    });
+  }, [cycleLoading, registrationOpen, activeStep, isAdhoc]);
+
   const handleNext = async () => {
     const isValid = await getStepValidator(activeStep, formMethods);
-    if (isValid && activeStep < TOTAL_STEPS) {
+    if (!isValid) {
+      const errorFields = getStepErrorFields(activeStep, formMethods);
+      trackEvent('registration_validation_error', {
+        form_type: 'mentee',
+        step_number: activeStep,
+        error_fields: errorFields || undefined,
+      });
+      return;
+    }
+    if (activeStep < TOTAL_STEPS) {
       setActiveStep((prev) => prev + 1);
       window.scrollTo(0, 0);
     }
@@ -204,7 +242,13 @@ const MenteeRegistrationPage = () => {
     }
   };
 
-  const onInvalid = () => {
+  const onInvalid = (errors: FieldErrors<MenteeFormData>) => {
+    const errorFields = Object.keys(errors).join(',');
+    trackEvent('registration_validation_error', {
+      form_type: 'mentee',
+      step_number: activeStep,
+      error_fields: errorFields || undefined,
+    });
     setSubmitError('Please fix the highlighted errors before submission.');
     window.scrollTo(0, 0);
   };
@@ -250,9 +294,17 @@ const MenteeRegistrationPage = () => {
 
     const error = await postMenteeRegistration(payload);
     if (error) {
+      trackEvent('mentee_registration_submit', {
+        mentorship_type: data.mentorshipType,
+        status: 'error',
+      });
       setSubmitError(error);
       return;
     }
+    trackEvent('mentee_registration_submit', {
+      mentorship_type: data.mentorshipType,
+      status: 'success',
+    });
     setSubmitted(true);
     window.scrollTo(0, 0);
   };

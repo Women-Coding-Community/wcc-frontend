@@ -8,6 +8,7 @@ import Image from 'next/image';
 import React from 'react';
 
 import { GradientBorderDivider } from '@components';
+import { trackEvent } from '@utils/analytics';
 import { addLineBreakAfterPeriod } from '@utils/helpers';
 import { FooterResponse, Network } from '@utils/types';
 import theme from 'theme';
@@ -58,6 +59,12 @@ export const Footer = ({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={social.label}
+        onClick={() =>
+          trackEvent('cta_click', {
+            cta_name: `social_${network.type}`,
+            location: 'footer',
+          })
+        }
       >
         <Icon
           baseClassName="material-symbols-outlined"

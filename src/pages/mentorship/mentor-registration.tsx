@@ -12,10 +12,17 @@ import {
   useTheme,
 } from '@mui/material';
 import Link from 'next/link';
-import React, { useState } from 'react';
-import { useForm, FormProvider, type Resolver } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
+import {
+  useForm,
+  FormProvider,
+  type FieldErrors,
+  type FieldPath,
+  type Resolver,
+} from 'react-hook-form';
 
 import { BreadCrumbsDynamic } from '@components';
+import { trackEvent } from '@utils/analytics';
 import Step1BasicInfo from 'components/mentorship/Step1BasicInfo';
 import Step2Skills from 'components/mentorship/Step2Skills';
 import Step3DomainSkills from 'components/mentorship/Step3DomainSkills';
@@ -26,6 +33,29 @@ import {
   MentorRegistrationData,
   mentorRegistrationDefaultValues,
 } from 'schemas/mentorSchema';
+
+const MENTOR_STEP_FIELDS: Record<number, FieldPath<MentorRegistrationData>[]> =
+  {
+    1: [
+      'fullName',
+      'email',
+      'slackDisplayName',
+      'country',
+      'city',
+      'position',
+      'companyName',
+      'calendlyLink',
+      'menteeExpectations',
+      'openToNonWomen',
+      'isLongTermMentor',
+      'maxMentees',
+      'adHocAvailability',
+    ],
+    2: ['languages', 'yearsExperience', 'bio', 'mentorshipFocus', 'imageUrl'],
+    3: ['technicalAreas'],
+    4: ['codeLanguages', 'mentorshipFocusAreas'],
+    5: ['linkedin', 'identity', 'pronouns', 'socialHighlight', 'termsAgreed'],
+  };
 
 const validateStep1 = async (formMethods: any) => {
   const isStandardValid = await formMethods.trigger([
@@ -130,6 +160,13 @@ const MentorRegistrationPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const totalSteps = 5;
 
+  useEffect(() => {
+    trackEvent('registration_step_view', {
+      form_type: 'mentor',
+      step_number: activeStep,
+    });
+  }, [activeStep]);
+
   const handleNext = async () => {
     let isStepValid = false;
 
@@ -153,7 +190,20 @@ const MentorRegistrationPage = () => {
         break;
     }
 
-    if (isStepValid && activeStep < totalSteps) {
+    if (!isStepValid) {
+      const stepFields = MENTOR_STEP_FIELDS[activeStep] ?? [];
+      const errorFields = stepFields
+        .filter((field) => Boolean(formMethods.getFieldState(field).error))
+        .join(',');
+      trackEvent('registration_validation_error', {
+        form_type: 'mentor',
+        step_number: activeStep,
+        error_fields: errorFields || undefined,
+      });
+      return;
+    }
+
+    if (activeStep < totalSteps) {
       setActiveStep((prev) => prev + 1);
       window.scrollTo(0, 0);
     }
@@ -185,9 +235,27 @@ const MentorRegistrationPage = () => {
         );
       }
 
+      const mentorshipType =
+        [
+          ...(data.isLongTermMentor ? ['LONG_TERM'] : []),
+          ...(data.isAdHocMentor ? ['AD_HOC'] : []),
+        ].join(',') || undefined;
+      trackEvent('mentor_registration_submit', {
+        mentorship_type: mentorshipType,
+        status: 'success',
+      });
       setSubmissionStatus('success');
       window.scrollTo(0, 0);
     } catch (error: any) {
+      const mentorshipType =
+        [
+          ...(data.isLongTermMentor ? ['LONG_TERM'] : []),
+          ...(data.isAdHocMentor ? ['AD_HOC'] : []),
+        ].join(',') || undefined;
+      trackEvent('mentor_registration_submit', {
+        mentorship_type: mentorshipType,
+        status: 'error',
+      });
       setSubmissionStatus('error');
       setErrorMessage(
         error.message || 'Something went wrong. Please try again.',
@@ -196,7 +264,14 @@ const MentorRegistrationPage = () => {
     }
   };
 
-  const onInvalid = () => {};
+  const onInvalid = (errors: FieldErrors<MentorRegistrationData>) => {
+    const errorFields = Object.keys(errors).join(',');
+    trackEvent('registration_validation_error', {
+      form_type: 'mentor',
+      step_number: activeStep,
+      error_fields: errorFields || undefined,
+    });
+  };
 
   if (submissionStatus === 'success') {
     return (
