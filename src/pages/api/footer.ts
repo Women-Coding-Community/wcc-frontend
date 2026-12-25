@@ -10,7 +10,7 @@ export default async function handler(
     res.setHeader('Allow', ['GET']);
     return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
   }
-
+  // TODO: use try-catch here as currently its unguarded
   const footer = await fetchFooter();
   return res.status(200).json(footer);
 }

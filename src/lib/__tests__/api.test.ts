@@ -1,5 +1,7 @@
 import type * as ApiModule from '../api';
-import adHocTimeLine from '../responses/adHocTimeLine.json';
+
+const API_ERROR_MSG = 'API Error';
+const BASE_URL = 'http://localhost:8080/api/cms/v1';
 
 jest.mock('axios', () => {
   const mockAxios = jest.fn();
@@ -23,7 +25,7 @@ describe('API Fetch Functions', () => {
     jest.resetModules();
     process.env = {
       ...originalEnv,
-      API_BASE_URL: 'http://localhost:8080/api/cms/v1',
+      API_BASE_URL: BASE_URL,
       API_KEY: 'test-key',
     };
     // Re-import after setting env so module-level constants pick them up
@@ -39,8 +41,50 @@ describe('API Fetch Functions', () => {
     jest.clearAllMocks();
   });
 
+  describe('proxyRequest', () => {
+    let proxyRequest: (typeof ApiModule)['proxyRequest'];
+
+    beforeEach(async () => {
+      proxyRequest = (await import('../api')).proxyRequest;
+    });
+
+    it('resolves response data on success', async () => {
+      const mockData = { title: 'Women Coding Community' };
+      mockedAxios.mockResolvedValue({ status: 200, data: mockData });
+
+      const result = await proxyRequest('landingPage');
+
+      expect(result).toEqual(mockData);
+      // NOTE: we assert the full URL (base + path) because building that URL is
+      // proxyRequest's own behavior as the mocked axios never applies baseURL
+      expect(mockedAxios).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: `${BASE_URL}/landingPage`,
+        }),
+      );
+    });
+
+    it('rejects with the original error when request fails', async () => {
+      mockedAxios.mockRejectedValue(new Error(API_ERROR_MSG));
+
+      await expect(proxyRequest('landingPage')).rejects.toThrow('API Error');
+    });
+
+    it('rejects with server configuration error if API BASE URL or API key is missing', async () => {
+      process.env = { ...originalEnv };
+      delete process.env.API_BASE_URL;
+      delete process.env.API_KEY;
+      jest.resetModules();
+      const apiWithoutEnv = await import('../api');
+
+      await expect(apiWithoutEnv.proxyRequest('landingPage')).rejects.toThrow(
+        'Server configuration error',
+      );
+    });
+  });
+
   describe('fetchFooter', () => {
-    it('should return footer data and partners when API calls are successful', async () => {
+    it('resolves with footer data and partners when API calls are successful', async () => {
       const mockFooterData = { footer: 'Footer content' };
       const mockPartners = {
         title: 'Community Partners',
@@ -75,13 +119,10 @@ describe('API Fetch Functions', () => {
       );
     });
 
-    it('should return fallback data when API call fails', async () => {
-      mockedAxios.mockRejectedValue(new Error('API Error'));
+    it('rejects with original error when API call fails', async () => {
+      mockedAxios.mockRejectedValue(new Error(API_ERROR_MSG));
 
-      const result = await fetchFooter();
-      expect(result).toEqual(
-        expect.objectContaining({ title: 'Follow Us', partners: null }),
-      );
+      await expect(fetchFooter()).rejects.toThrow('API Error');
     });
   });
 
@@ -100,7 +141,7 @@ describe('API Fetch Functions', () => {
     });
 
     it('should return null when the API call fails', async () => {
-      mockedAxios.mockRejectedValue(new Error('API Error'));
+      mockedAxios.mockRejectedValue(new Error(API_ERROR_MSG));
 
       await expect(fetchPartners()).resolves.toBeNull();
     });
@@ -111,8 +152,10 @@ describe('API Fetch Functions', () => {
       'should return data without footer when API call is successful for %s',
       async (path) => {
         const mockData = { key: 'value' };
-
-        mockedAxios.mockResolvedValueOnce({ status: 200, data: mockData });
+        mockedAxios.mockResolvedValue({
+          status: 200,
+          data: mockData,
+        });
 
         const result = await fetchData(path);
 
@@ -142,26 +185,16 @@ describe('API Fetch Functions', () => {
     });
 
     it.each([
-      ['landingPage', 'page:LANDING_PAGE'],
-      ['mentorship/long-term-timeline', 'page:MENTORSHIP_LONG_TIMELINE'],
-    ])(
-      'should return fallback data when %s API call fails',
-      async (path, id) => {
-        mockedAxios.mockRejectedValue(new Error('API Error'));
+      [
+        'landingPage',
+        'mentorship/ad-hoc-timeline',
+        'mentorship/long-term-timeline',
+      ],
+    ])('rejects when %s API call fails', async (path) => {
+      mockedAxios.mockRejectedValue(new Error(API_ERROR_MSG));
 
-        const result = await fetchData(path);
-        expect(result.data).toEqual(expect.objectContaining({ id }));
-      },
-    );
-
-    it('should return ad-hoc timeline events when the API is unreachable', async () => {
-      mockedAxios.mockRejectedValue(new Error('Network Error'));
-
-      const result = await fetchData('mentorship/ad-hoc-timeline');
-
-      expect(result.data).toEqual(adHocTimeLine);
-      expect(result.data.events.items.length).toBeGreaterThan(0);
-      expect(result).not.toHaveProperty('footer');
+      await expect(fetchData(path)).rejects.toThrow('API Error');
     });
   });
+  // TODO: add test for handleApiError and missing uncovered code lines
 });
