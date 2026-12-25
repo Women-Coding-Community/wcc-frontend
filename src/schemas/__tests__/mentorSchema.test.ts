@@ -123,4 +123,87 @@ describe('mentorRegistrationSchema validation', () => {
     const result = mentorRegistrationSchema.safeParse(data);
     expect(result.success).toBe(true);
   });
+
+  describe('calendlyLink validation', () => {
+    const parseWithCalendlyLink = (calendlyLink: string) =>
+      mentorRegistrationSchema.safeParse({ ...validBaseData, calendlyLink });
+
+    const calendlyIssue = (
+      result: ReturnType<typeof parseWithCalendlyLink>,
+    ) => {
+      if (result.success) {
+        return undefined;
+      }
+      return result.error.issues.find((i) => i.path[0] === 'calendlyLink');
+    };
+
+    it('accepts a valid https Calendly URL', () => {
+      const result = parseWithCalendlyLink('https://calendly.com/janedoe');
+
+      expect(result.success).toBe(true);
+    });
+
+    it('accepts a valid Calendly subdomain URL', () => {
+      const result = parseWithCalendlyLink('https://acme.calendly.com/janedoe');
+
+      expect(result.success).toBe(true);
+    });
+
+    it('fails when calendlyLink is empty', () => {
+      const result = parseWithCalendlyLink('');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe('Please enter a valid URL');
+    });
+
+    it('fails when calendlyLink is not a URL', () => {
+      const result = parseWithCalendlyLink('not-a-url');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe('Please enter a valid URL');
+    });
+
+    it('fails when the URL has no protocol', () => {
+      const result = parseWithCalendlyLink('calendly.com/janedoe');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe('Please enter a valid URL');
+    });
+
+    it('fails for evilcalendly.com lookalike domains', () => {
+      const result = parseWithCalendlyLink('https://evilcalendly.com/janedoe');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(
+        'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
+      );
+    });
+
+    it('fails when calendly.com only appears in the query string', () => {
+      const result = parseWithCalendlyLink('https://evil.com/?q=calendly.com');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(
+        'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
+      );
+    });
+
+    it('fails for hostnames that merely end with a lookalike suffix', () => {
+      const result = parseWithCalendlyLink('https://calendly.com.evil.com');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(
+        'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
+      );
+    });
+
+    it('fails for javascript: URLs pointing at calendly.com', () => {
+      const result = parseWithCalendlyLink('javascript://calendly.com/');
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(
+        'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
+      );
+    });
+  });
 });
