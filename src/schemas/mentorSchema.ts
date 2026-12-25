@@ -27,8 +27,16 @@ export const basicInfoObj = z.object({
     .url('Please enter a valid URL')
     .refine(
       (url) => {
-        const hostname = new URL(url).hostname.toLowerCase();
-        return hostname === 'calendly.com' || hostname.endsWith('.calendly.com');
+        try {
+          const parsed = new URL(url);
+          const hostname = parsed.hostname.toLowerCase();
+          return (
+            (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+            (hostname === 'calendly.com' || hostname.endsWith('.calendly.com'))
+          );
+        } catch {
+          return false;
+        }
       },
       'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
     ),
