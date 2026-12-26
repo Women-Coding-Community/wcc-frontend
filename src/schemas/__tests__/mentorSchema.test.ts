@@ -123,4 +123,69 @@ describe('mentorRegistrationSchema validation', () => {
     const result = mentorRegistrationSchema.safeParse(data);
     expect(result.success).toBe(true);
   });
+
+  describe('calendlyLink validation', () => {
+    const INVALID_CALENDLY_MESSAGE =
+      'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)';
+
+    const INVALID_URL_MESSAGE = 'Please enter a valid URL';
+
+    const parseWithCalendlyLink = (calendlyLink: string) =>
+      mentorRegistrationSchema.safeParse({ ...validBaseData, calendlyLink });
+
+    const calendlyIssue = (
+      result: ReturnType<typeof parseWithCalendlyLink>,
+    ) => {
+      if (result.success) {
+        return undefined;
+      }
+      return result.error.issues.find((i) => i.path[0] === 'calendlyLink');
+    };
+
+    const expectInvalidCalendlyLink = (calendlyLink: string) => {
+      const result = parseWithCalendlyLink(calendlyLink);
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(INVALID_CALENDLY_MESSAGE);
+    };
+
+    it('accepts a valid https Calendly URL', () => {
+      const result = parseWithCalendlyLink('https://calendly.com/janedoe');
+
+      expect(result.success).toBe(true);
+    });
+
+    it('accepts a valid Calendly subdomain URL', () => {
+      const result = parseWithCalendlyLink('https://acme.calendly.com/janedoe');
+
+      expect(result.success).toBe(true);
+    });
+
+    it.each([
+      ['fails when calendlyLink is empty', ''],
+      ['fails when calendlyLink is not a URL', 'not-a-url'],
+      ['fails when the URL has no protocol', 'calendly.com/janedoe'],
+    ])('%s', (_title, calendlyLink) => {
+      const result = parseWithCalendlyLink(calendlyLink);
+
+      expect(result.success).toBe(false);
+      expect(calendlyIssue(result)?.message).toBe(INVALID_URL_MESSAGE);
+    });
+
+    it('fails for evilcalendly.com lookalike domains', () => {
+      expectInvalidCalendlyLink('https://evilcalendly.com/janedoe');
+    });
+
+    it('fails when calendly.com only appears in the query string', () => {
+      expectInvalidCalendlyLink('https://evil.com/?q=calendly.com');
+    });
+
+    it('fails for hostnames that merely end with a lookalike suffix', () => {
+      expectInvalidCalendlyLink('https://calendly.com.evil.com');
+    });
+
+    it('fails for javascript: URLs pointing at calendly.com', () => {
+      expectInvalidCalendlyLink('javascript://calendly.com/');
+    });
+  });
 });
