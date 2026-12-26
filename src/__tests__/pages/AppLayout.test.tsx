@@ -27,12 +27,12 @@ describe('App layout footer', () => {
     global.fetch = originalFetch;
   });
 
-  it('renders the footer from fallback data when the backend is down', async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error('down'));
+  it('renders empty footer when the backend is down', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('Network Error'));
     renderApp();
 
-    expect(await screen.findByTestId('footer')).toHaveTextContent('Follow Us');
-    expect(screen.getByText('No mentors found')).toBeInTheDocument();
+    const footer = await screen.findByTestId('footer');
+    expect(footer.textContent).toBe('');
   });
 
   it('renders the footer from the API when available', async () => {

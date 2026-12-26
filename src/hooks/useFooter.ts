@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 
-import footerFallback from '../lib/responses/footer.json';
-import { FooterResponse } from '../utils/types';
+import { FooterResponse } from '@utils/types';
+
+export const EMPTY_FOOTER: FooterResponse = {
+  title: '',
+  subtitle: '',
+  description: '',
+  link: { title: '', uri: '', label: '' },
+  network: [],
+};
 
 export const useFooter = (): FooterResponse => {
-  const [footer, setFooter] = useState<FooterResponse>(
-    footerFallback as FooterResponse,
-  );
+  const [footer, setFooter] = useState<FooterResponse>(EMPTY_FOOTER);
 
   useEffect(() => {
     let active = true;

@@ -4,19 +4,6 @@ import { NextApiResponse } from 'next';
 
 import { PartnersSection } from '@utils/types';
 
-import aboutUsPage from './responses/aboutUs.json';
-import aboutUsTeam from './responses/aboutUsTeam.json';
-import mentorShipAdHocTimeline from './responses/adHocTimeLine.json';
-import footerData from './responses/footer.json';
-import landingPageData from './responses/landingPage.json';
-import mentorShipLongTermTimeline from './responses/longTermTimeLine.json';
-import mentors from './responses/mentors.json';
-import mentorShipPage from './responses/mentorship.json';
-import mentorShipCodeOfConduct from './responses/mentorshipCodeOfConduct.json';
-import mentorshipFaqPageData from './responses/mentorshipFaqPage.json';
-import mentorshipResourcesData from './responses/mentorshipResources.json';
-import studyGroupsPage from './responses/mentorshipStudyGroupsPage.json';
-
 const apiBaseUrl = process.env.API_BASE_URL;
 const API_KEY = process.env.API_KEY;
 
@@ -60,31 +47,10 @@ export const proxyRequest = async (
     throw error;
   }
 };
-const pageData = {
-  landingPage: landingPageData,
-  'mentorship/overview': mentorShipPage,
-  'mentorship/ad-hoc-timeline': mentorShipAdHocTimeline,
-  'mentorship/long-term-timeline': mentorShipLongTermTimeline,
-  'programmes/study-groups': studyGroupsPage,
-  'about-us/celebrate-her': aboutUsPage,
-  'mentorship/mentors': mentors,
-  'mentorship/code-of-conduct': mentorShipCodeOfConduct,
-  team: aboutUsTeam,
-  'mentorship/faq': mentorshipFaqPageData,
-  'mentorship/resources': mentorshipResourcesData,
-  'mentorship/study-groups': studyGroupsPage,
-};
 
 export const fetchData = async (path: string) => {
-  try {
-    const data = await proxyRequest(path);
-    return { data };
-  } catch (error) {
-    return {
-      //@ts-ignore
-      data: pageData[path],
-    };
-  }
+  const data = await proxyRequest(path);
+  return { data };
 };
 
 // Refactor this using fetchFromPath()
@@ -108,12 +74,13 @@ export const fetchFooter = async () => {
     fetchPartners(),
   ]);
 
-  const footer =
-    footerResult.status === 'fulfilled' ? footerResult.value : footerData;
+  // NOTE: adding this here as we'd want to keep footer as a required content
+  if (footerResult.status === 'rejected') throw footerResult.reason;
+
   const partners =
     partnersResult.status === 'fulfilled' ? partnersResult.value : null;
 
-  return { ...footer, partners };
+  return { ...footerResult.value, partners };
 };
 
 export const fetchPartners = async (): Promise<PartnersSection | null> => {
