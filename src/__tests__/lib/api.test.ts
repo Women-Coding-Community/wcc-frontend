@@ -1,4 +1,4 @@
-import type * as ApiModule from '../api';
+import type * as ApiModule from '../../lib/api';
 
 const API_ERROR_MSG = 'API Error';
 const BASE_URL = 'http://localhost:8080/api/cms/v1';
@@ -29,7 +29,7 @@ describe('API Fetch Functions', () => {
       API_KEY: 'test-key',
     };
     // Re-import after setting env so module-level constants pick them up
-    const api = await import('../api');
+    const api = await import('../../lib/api');
     fetchFooter = api.fetchFooter;
     fetchPartners = api.fetchPartners;
     fetchData = api.fetchData;
@@ -45,7 +45,7 @@ describe('API Fetch Functions', () => {
     let proxyRequest: (typeof ApiModule)['proxyRequest'];
 
     beforeEach(async () => {
-      proxyRequest = (await import('../api')).proxyRequest;
+      proxyRequest = (await import('../../lib/api')).proxyRequest;
     });
 
     it('resolves response data on success', async () => {
@@ -75,7 +75,7 @@ describe('API Fetch Functions', () => {
       delete process.env.API_BASE_URL;
       delete process.env.API_KEY;
       jest.resetModules();
-      const apiWithoutEnv = await import('../api');
+      const apiWithoutEnv = await import('../../lib/api');
 
       await expect(apiWithoutEnv.proxyRequest('landingPage')).rejects.toThrow(
         'Server configuration error',
