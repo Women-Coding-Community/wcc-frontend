@@ -25,10 +25,18 @@ export const basicInfoObj = z.object({
   calendlyLink: z
     .string()
     .url('Please enter a valid URL')
-    .refine(
-      (url) => url.includes('calendly.com'),
-      'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)',
-    ),
+    .refine((url) => {
+      try {
+        const parsed = new URL(url);
+        const hostname = parsed.hostname.toLowerCase();
+        return (
+          (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+          (hostname === 'calendly.com' || hostname.endsWith('.calendly.com'))
+        );
+      } catch {
+        return false;
+      }
+    }, 'Please enter a valid Calendly URL (e.g., https://calendly.com/yourname)'),
   menteeExpectations: z
     .string()
     .min(
@@ -142,7 +150,7 @@ export const reviewSchema = z.object({
   identity: z.string().min(1, 'Please select an option'),
   pronouns: z.string().min(1, 'Pronouns are required'),
   socialHighlight: z.string().min(1, 'Please select Yes or No'),
-  termsAgreed: z.boolean().refine((val) => val === true, {
+  termsAgreed: z.boolean().refine((val) => val, {
     message: 'You must agree to the code of conduct and terms',
   }),
 });
