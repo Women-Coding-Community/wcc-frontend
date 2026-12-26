@@ -3,7 +3,12 @@ import { Box, Grid, Typography } from '@mui/material';
 import { GetServerSideProps } from 'next';
 import React from 'react';
 
-import { Title, ResourcesCard, BreadCrumbsDynamic } from '@components';
+import {
+  Title,
+  ResourcesCard,
+  BreadCrumbsDynamic,
+  ErrorPageComponent,
+} from '@components';
 import { formatImage } from '@utils/image-utils';
 import { MentorshipResourcesResponse } from '@utils/types';
 import { fetchData } from 'lib/api';
@@ -13,14 +18,17 @@ type CombinedResponse = {
 };
 
 type MentorshipResourcesPageProps = {
-  data?: MentorshipResourcesResponse;
+  data: MentorshipResourcesResponse | null;
 };
 
 const MentorshipResourcesPage: React.FC<MentorshipResourcesPageProps> = ({
   data,
 }) => {
-  const page = data as MentorshipResourcesResponse;
-  const { heroSection, section, resourcesSection } = page;
+  if (!data) {
+    return <ErrorPageComponent title="Unable to load mentorship resources" />;
+  }
+
+  const { heroSection, section, resourcesSection } = data;
 
   return (
     <>
