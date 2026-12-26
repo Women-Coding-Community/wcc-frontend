@@ -7,7 +7,6 @@ import { Title, ResourcesCard, BreadCrumbsDynamic } from '@components';
 import { formatImage } from '@utils/image-utils';
 import { MentorshipResourcesResponse } from '@utils/types';
 import { fetchData } from 'lib/api';
-import fallbackData from 'lib/responses/mentorshipResources.json';
 
 type CombinedResponse = {
   data: MentorshipResourcesResponse;
@@ -20,7 +19,7 @@ type MentorshipResourcesPageProps = {
 const MentorshipResourcesPage: React.FC<MentorshipResourcesPageProps> = ({
   data,
 }) => {
-  const page = (data ?? fallbackData) as MentorshipResourcesResponse;
+  const page = data as MentorshipResourcesResponse;
   const { heroSection, section, resourcesSection } = page;
 
   return (
@@ -79,7 +78,7 @@ export const getServerSideProps: GetServerSideProps = async () => {
       'mentorship/resources',
     );
 
-    const data = combinedResponse.data || fallbackData;
+    const data = combinedResponse.data;
     const resourcesData = {
       ...data,
       resourcesSection: {
